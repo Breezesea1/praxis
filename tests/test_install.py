@@ -147,3 +147,63 @@ def test_recover_interrupted_install_preserves_user_edits(client, tmp_path):
     assert "Existing files" in call("install", "codex", code=2)
     assert path.read_bytes() == b"original"
     assert not journal.exists()
+
+
+def test_zcode_preferences_follow_managed_role(client, tmp_path):
+    user, call, select, first = client
+    role = user / ".zcode/agents/explorer.md"
+    role.parent.mkdir(parents=True)
+    role.write_bytes(b"pre-install role")
+    call("install", "zcode", "--replace")
+    stock = role.read_text(encoding="utf-8")
+    custom = stock.replace("name: explorer", 'name: "explorer"\ncolor: yellow\nmodel: local/a\nthoughtLevel: low')
+    custom = custom.replace("- Read\n- Grep\n- Glob", "  - Read\n  - Grep\n  - Glob")
+    role.write_bytes(custom.replace("\n", "\r\n").encode())
+    assert first in call("status")
+    call("install", "codex")
+    call("uninstall", "codex")
+    assert role.read_text(encoding="utf-8") == custom
+    shutil.copytree(ROOT / "harness", tmp_path / "harness")
+    with (tmp_path / "harness/roles/explorer.md").open("a") as f:
+        f.write("\nNew role instructions.\n")
+    other = select(tmp_path, "next.zip")
+    before = contents(user)
+    assert "explorer.md" in call("update", "--dry-run")
+    assert contents(user) == before
+    call("update", "--offline")
+    assert other in call("status")
+    updated = role.read_text(encoding="utf-8")
+    for text in ['model: "local/a"', 'color: "yellow"', 'thoughtLevel: "low"', "New role instructions."]:
+        assert text in updated
+    role.write_text(updated.replace("local/a", "local/b"), encoding="utf-8")
+    call("rollback")
+    assert first in call("status")
+    saved = role.read_bytes()
+    assert b"local/b" in saved and b"New role instructions." not in saved
+    cache = tmp_path / "cache"
+    (cache / f"{first}.zip").unlink()
+    call("uninstall", "--dry-run")
+    assert not list(cache.glob("explorer-*.md"))
+    call("uninstall")
+    assert role.read_bytes() == b"pre-install role"
+    assert [p.read_bytes() for p in cache.glob("explorer-*.md")] == [saved]
+
+
+@pytest.mark.parametrize("old,new", [
+    ("- Read", "- Write"), ("injectAgentsMd: true", "injectAgentsMd: false"),
+    ("name: reviewer", "name: explorer"), ("description:", "extra: true\ndescription:"),
+    ("model: custom", "model: [custom]"), ("model: custom", "model: x\nmodel: y"),
+    ("injectAgentsMd: true", "injectAgentsMd: !!str true"),
+    ("model: custom", "model: ["), ("\n---\n\n", "\n---\n\nChanged. "),
+])
+def test_zcode_preferences_do_not_hide_drift(client, old, new):
+    user, call, _, _ = client
+    call("install", "both")
+    path = user / ".zcode/agents/reviewer.md"
+    text = path.read_text(encoding="utf-8").replace("name:", "model: custom\nname:", 1)
+    assert old in text
+    path.write_text(text.replace(old, new, 1), encoding="utf-8")
+    before = contents(user)
+    assert "reviewer.md" in call("status", code=1)
+    assert "Modified" in call("uninstall", code=2)
+    assert contents(user) == before

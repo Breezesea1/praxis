@@ -107,7 +107,7 @@ internal sealed class Bundle
         throw new InvalidDataException($"Invalid policy flag: {key}");
     }
 
-    static (YamlMappingNode Meta, string Body) Header(string text)
+    internal static (YamlMappingNode Meta, string Body) Header(string text)
     {
         int end = text.IndexOf("\n---\n", 4, StringComparison.Ordinal);
         if (!text.StartsWith("---\n", StringComparison.Ordinal) || end < 5 || string.IsNullOrWhiteSpace(text[(end + 5)..]))
@@ -135,14 +135,10 @@ internal sealed class Bundle
         if (body.Contains("'''")) throw new InvalidDataException("Invalid TOML literal");
         string quoted = "\"" + JsonEncodedText.Encode(desc) + "\"";
         var toml = $"name = \"{name}\"\ndescription = {quoted}\n";
-        var yaml = $"---\nname: {name}\ndescription: {quoted}\ninjectAgentsMd: true\n";
         if (name != "worker")
-        {
             toml += "sandbox_mode = \"read-only\"\n";
-            yaml += "tools:\n- Read\n- Grep\n- Glob\n";
-        }
         Add($".codex/agents/{name}.toml", toml + $"\ndeveloper_instructions = '''\n{body}'''\n");
-        Add($".zcode/agents/{name}.md", yaml + $"---\n\n{body}");
+        Add($".zcode/agents/{name}.md", ZCodeRole.Render(name, desc, body));
     }
 
     void CheckLinks(HashSet<string> manual)

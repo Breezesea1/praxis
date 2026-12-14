@@ -51,7 +51,17 @@ internal sealed class Installation
             : null;
         if (old != null && old.Home != home)
             throw new InvalidDataException("Installation record belongs to another user directory.");
-        var drift = old?.Hashes.Where(p => !Matches(Read(p.Key), p.Value)).Select(p => p.Key).ToArray() ?? [];
+        var local = new Dictionary<string, (byte[] Bytes, string Preferences)>();
+        bool Modified(string key, string hash)
+        {
+            var bytes = Read(key);
+            if (bytes == null) return true;
+            if (Sources.Hash(bytes) == hash) return false;
+            if (ZCodeRole.Preferences(key, bytes, hash) is not string prefs) return true;
+            local.Add(key, (bytes, prefs));
+            return false;
+        }
+        var drift = old?.Hashes.Where(p => Modified(p.Key, p.Value)).Select(p => p.Key).ToArray() ?? [];
         if (args[0] == "status")
         {
             Console.WriteLine($"User directory: {home}");
@@ -126,7 +136,7 @@ internal sealed class Installation
                 throw new IOException("Conflicting skills (remove the other provider first):\n" + string.Join("\n", collisions));
         }
 
-        Apply(old, hosts, version!, previous, desired, dry, replace);
+        Apply(old, hosts, version!, previous, desired, local, dry, replace);
         return 0;
     }
 
@@ -191,8 +201,21 @@ internal sealed class Installation
     }
 
     void Apply(Installed? old, string[] hosts, string version, string? previous,
-        Dictionary<string, byte[]> desired, bool dry, bool replace)
+        Dictionary<string, byte[]> desired, Dictionary<string, (byte[] Bytes, string Preferences)> local,
+        bool dry, bool replace)
     {
+        // Hash the managed version only. Journal and verify the complete on-disk bytes.
+        var hashes = desired.ToDictionary(p => p.Key, p => Sources.Hash(p.Value));
+        foreach (var (key, role) in local)
+        {
+            if (!desired.TryGetValue(key, out var target)) continue;
+            if (version == old!.Version || hashes[key] == old.Hashes[key])
+            {
+                hashes[key] = old.Hashes[key];
+                desired[key] = role.Bytes;
+            }
+            else desired[key] = ZCodeRole.Merge(target, role.Preferences);
+        }
         var backups = new Dictionary<string, byte[]>(old?.Originals ?? []);
         var changes = new List<Change>();
         var conflicts = new List<string>();
@@ -202,7 +225,8 @@ internal sealed class Installation
             var before = Read(key);
             if (old != null && old.Hashes.TryGetValue(key, out var hash))
             {
-                if (!Matches(before, hash)) throw new IOException($"Changed during planning: {key}");
+                if (local.TryGetValue(key, out var role) ? !Same(before, role.Bytes) : !Matches(before, hash))
+                    throw new IOException($"Changed during planning: {key}");
             }
             else if (before != null)
             {
@@ -224,6 +248,13 @@ internal sealed class Installation
             return;
         }
 
+        foreach (var (key, role) in local)
+        {
+            if (desired.ContainsKey(key) || role.Preferences.Length == 0) continue;
+            var path = Path.Join(Registry.Cache, $"{Path.GetFileNameWithoutExtension(key)}-{Guid.NewGuid():N}.md");
+            Registry.WriteAtomic(path, role.Bytes, false);
+            Console.WriteLine($"Saved personalized role: {path}");
+        }
         var created = new HashSet<string>(old?.Created ?? []);
         var pending = new Pending(home, StateHash(), changes.ToArray());
         Registry.WriteAtomic(journal, JsonSerializer.SerializeToUtf8Bytes(pending, InstallJson.Default.Pending), false);
@@ -238,7 +269,7 @@ internal sealed class Installation
             else
             {
                 var state = new Installed(home, hosts, version, previous,
-                    desired.ToDictionary(p => p.Key, p => Sources.Hash(p.Value)), backups,
+                    hashes, backups,
                     created.Where(d => desired.Keys.Any(k => k.StartsWith(d + "/", StringComparison.Ordinal))).ToArray());
                 Registry.WriteAtomic(stateFile, JsonSerializer.SerializeToUtf8Bytes(state, InstallJson.Default.Installed), true);
             }
