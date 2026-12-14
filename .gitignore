@@ -1,0 +1,18 @@
+# Local clients, environments and generated bundles
+/.venv/
+/.zcode/
+/.zcodeignore
+/.agents/
+/.codex/
+/work/
+/ref/
+/dist/
+/praxis/bin/
+/praxis/obj/
+/tests/bin/
+/tests/obj/
+__pycache__/
+*.py[cod]
+.pytest_cache/
+.env
+.env.*

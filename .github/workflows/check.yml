@@ -1,0 +1,92 @@
+name: Praxis CI and release
+on:
+  push:
+    branches: ['**']
+    tags: ['v*']
+  pull_request:
+  workflow_dispatch:
+permissions:
+  contents: read
+
+jobs:
+  native:
+    timeout-minutes: 25
+    strategy:
+      fail-fast: false
+      matrix:
+        include:
+          - os: windows-latest
+            rid: win-x64
+            binary: praxis.exe
+          - os: ubuntu-latest
+            rid: linux-x64
+            binary: praxis
+    runs-on: ${{ matrix.os }}
+    env:
+      PRAXIS_EXE: ./dist/cli/${{ matrix.rid }}/${{ matrix.binary }}
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-dotnet@v4
+        with:
+          dotnet-version: 11.0.x
+      - uses: astral-sh/setup-uv@v6
+      - run: uv sync --locked --python 3.13
+      - run: dotnet run --project tests/RegistryChecks.csproj
+      - run: dotnet publish praxis -c Release -r ${{ matrix.rid }} -o dist/cli/${{ matrix.rid }}
+      - shell: bash
+        run: |
+          "$PRAXIS_EXE" --root . check
+          "$PRAXIS_EXE" --root . build
+          "$PRAXIS_EXE" --root . check --built
+          "$PRAXIS_EXE" pack dist/praxis-config.zip
+      - run: uv run --no-sync python -m pytest -q
+      - uses: actions/upload-artifact@v4
+        with:
+          name: praxis-${{ matrix.rid }}
+          path: dist/cli/${{ matrix.rid }}/${{ matrix.binary }}
+      - uses: actions/upload-artifact@v4
+        if: runner.os == 'Windows'
+        with:
+          name: praxis-config
+          path: dist/praxis-config.zip
+
+  release:
+    needs: native
+    if: github.event_name == 'push' && startsWith(github.ref, 'refs/tags/v')
+    runs-on: ubuntu-latest
+    timeout-minutes: 10
+    permissions:
+      contents: write
+    steps:
+      - uses: actions/download-artifact@v4
+        with:
+          path: artifacts
+      - name: Verify native package and prepare checksums
+        shell: bash
+        run: |
+          set -euo pipefail
+          mkdir release
+          cp artifacts/praxis-win-x64/praxis.exe release/praxis.exe
+          cp artifacts/praxis-linux-x64/praxis release/praxis-linux-x64
+          cp artifacts/praxis-config/praxis-config.zip release/
+          cd release
+          chmod +x praxis-linux-x64
+          sha256sum praxis.exe praxis-linux-x64 praxis-config.zip > SHA256SUMS
+          export PRAXIS_HOME="$RUNNER_TEMP/praxis-release"
+          ./praxis-linux-x64 import praxis-config.zip "$(sha256sum praxis-config.zip | cut -d' ' -f1)"
+          ./praxis-linux-x64 check
+      - name: Publish tested assets to the tagged release
+        env:
+          GH_TOKEN: ${{ github.token }}
+        run: |
+          gh release create "$GITHUB_REF_NAME" --verify-tag --repo "$GITHUB_REPOSITORY" \
+            --title "Praxis $GITHUB_REF_NAME" --generate-notes release/*
+      - name: Smoke test release download
+        env:
+          GH_TOKEN: ${{ github.token }}
+          PRAXIS_HOME: ${{ runner.temp }}/praxis-pull
+        run: |
+          ./release/praxis-linux-x64 pull "$GITHUB_REPOSITORY" "$GITHUB_REF_NAME"
+          ./release/praxis-linux-x64 check

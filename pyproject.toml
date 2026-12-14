@@ -1,0 +1,17 @@
+[project]
+name = "praxis"
+version = "1.0.0"
+description = "Build and evaluate Codex and ZCode engineering harnesses offline"
+requires-python = ">=3.13"
+dependencies = ["pyyaml>=6.0"]
+
+[dependency-groups]
+dev = ["pytest>=8.0"]
+
+[tool.uv]
+package = false
+
+[tool.pytest.ini_options]
+testpaths = ["tests"]
+# The sample projects have their own tests and run only inside prepared fixtures.
+norecursedirs = ["evals", ".*", "dist", "ref", "work"]
