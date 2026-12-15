@@ -57,7 +57,7 @@ internal sealed class Installation
             var bytes = Read(key);
             if (bytes == null) return true;
             if (Sources.Hash(bytes) == hash) return false;
-            if (ZCodeRole.Preferences(key, bytes, hash) is not string prefs) return true;
+            if (RolePreferences.Extract(key, bytes, hash) is not string prefs) return true;
             local.Add(key, (bytes, prefs));
             return false;
         }
@@ -214,7 +214,7 @@ internal sealed class Installation
                 hashes[key] = old.Hashes[key];
                 desired[key] = role.Bytes;
             }
-            else desired[key] = ZCodeRole.Merge(target, role.Preferences);
+            else desired[key] = RolePreferences.Merge(key, target, role.Preferences);
         }
         var backups = new Dictionary<string, byte[]>(old?.Originals ?? []);
         var changes = new List<Change>();
@@ -251,7 +251,7 @@ internal sealed class Installation
         foreach (var (key, role) in local)
         {
             if (desired.ContainsKey(key) || role.Preferences.Length == 0) continue;
-            var path = Path.Join(Registry.Cache, $"{Path.GetFileNameWithoutExtension(key)}-{Guid.NewGuid():N}.md");
+            var path = Path.Join(Registry.Cache, $"{Path.GetFileNameWithoutExtension(key)}-{Guid.NewGuid():N}{Path.GetExtension(key)}");
             Registry.WriteAtomic(path, role.Bytes, false);
             Console.WriteLine($"Saved personalized role: {path}");
         }

@@ -149,6 +149,49 @@ def test_recover_interrupted_install_preserves_user_edits(client, tmp_path):
     assert not journal.exists()
 
 
+def test_codex_preferences_follow_managed_role(client, tmp_path):
+    user, call, select, first = client
+    call("install", "both")
+    role = user / ".codex/agents/explorer.toml"
+    stock = role.read_bytes()
+    prefs = b"model = 'provider/test-1'\nmodel_reasoning_effort = \"low\"\n"
+    role.write_bytes(prefs + stock)
+    assert first in call("status")
+    shutil.copytree(ROOT / "harness", tmp_path / "harness")
+    with (tmp_path / "harness/roles/explorer.md").open("a") as f:
+        f.write("\nUpdated instructions.\n")
+    other = select(tmp_path, "next.zip")
+    call("update", "--dry-run")
+    assert role.read_bytes() == prefs + stock
+    call("update", "--offline")
+    updated = role.read_bytes()
+    assert other in call("status")
+    assert updated.startswith(prefs) and b"Updated instructions." in updated
+    role.write_bytes(updated.replace(b'"low"', b'"high"'))
+    call("rollback")
+    saved = prefs.replace(b'"low"', b'"high"') + stock
+    assert role.read_bytes() == saved
+    call("uninstall", "zcode")
+    assert first in call("status")
+    call("uninstall")
+    assert not role.exists()
+    assert [p.read_bytes() for p in (tmp_path / "cache").glob("explorer-*.toml")] == [saved]
+
+
+def test_codex_preferences_do_not_hide_drift(client):
+    user, call, _, _ = client
+    call("install", "codex")
+    role = user / ".codex/agents/reviewer.toml"
+    stock = role.read_bytes()
+    pref = b'model = "test"\n'
+    for edit in [pref + stock, stock.replace(b"read-only", b"workspace-write"),
+                 stock.replace(b"'''\n", b"'''\n" + pref, 1), b"other = true\n" + stock]:
+        role.write_bytes(pref + edit)
+        assert "reviewer.toml" in call("status", code=1)
+        assert "Modified" in call("uninstall", code=2)
+        assert role.read_bytes() == pref + edit
+
+
 def test_zcode_preferences_follow_managed_role(client, tmp_path):
     user, call, select, first = client
     role = user / ".zcode/agents/explorer.md"
