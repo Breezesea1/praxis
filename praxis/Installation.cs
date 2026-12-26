@@ -153,7 +153,8 @@ internal sealed class Installation
     // Never use an unchecked path from a persisted record as a write destination.
     string Target(string key)
     {
-        if (!Regex.IsMatch(key, @"\A(?:\.(?:codex|zcode)/(?:AGENTS\.md|agents/(?:worker|reviewer|explorer)\.(?:toml|md))|\.agents/(?:CATALOG\.md|coordination\.md|NOTICE\.md|LICENSE\.mattpocock|skills/[a-z0-9-]+/(?:[\w.-]+/)*[\w.-]+\.(?:md|sh|yaml)))\z"))
+        if (key != Bundle.MagpieCheck &&
+            !Regex.IsMatch(key, @"\A(?:\.(?:codex|zcode)/(?:AGENTS\.md|agents/(?:worker|reviewer|explorer)\.(?:toml|md))|\.agents/(?:CATALOG\.md|coordination\.md|NOTICE\.md|LICENSE\.mattpocock|skills/[a-z0-9-]+/(?:[\w.-]+/)*[\w.-]+\.(?:md|sh|yaml)))\z"))
             throw new InvalidDataException($"Unexpected managed path: {key}");
         var path = home;
         foreach (var part in key.Split('/'))
@@ -230,7 +231,7 @@ internal sealed class Installation
             }
             else if (before != null)
             {
-                if (!replace || Shared(key)) conflicts.Add(key);
+                if (!replace || Shared(key) || key == Bundle.MagpieCheck) conflicts.Add(key);
                 else backups.Add(key, before);
             }
             if (!desired.TryGetValue(key, out var after)) backups.Remove(key, out after);

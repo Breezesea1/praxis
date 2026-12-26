@@ -1,8 +1,11 @@
 import base64
+import gzip
 import hashlib
 import json
 import os
 import shutil
+import subprocess
+import sys
 
 import pytest
 
@@ -48,6 +51,7 @@ def test_shared_lifetime_and_backup(client):
     call("install", "zcode", "--replace")
     assert sha in call("status")
     assert not (user / ".codex/AGENTS.md").exists()
+    assert not (user / ".codex/praxis/magpie_v2.py").exists()
     assert "Already installed" in call("install", "zcode")
     call("install", "codex")
     assert "codex, zcode" in call("status")
@@ -59,6 +63,62 @@ def test_shared_lifetime_and_backup(client):
     assert "Not installed" in call("status")
     assert contents(user) == original
     assert not (user / ".agents/skills/implement").exists()
+
+
+def test_installed_magpie_check(client):
+    user, call, _, _ = client
+    call("install", "codex")
+    script = user / ".codex/praxis/magpie_v2.py"
+    logs = user / ".config/magpie/routing"
+    logs.mkdir(parents=True)
+    env = dict(os.environ, HOME=str(user), USERPROFILE=str(user), CODEX_THREAD_ID="current-ab")
+    parent = dict(session="history", status=200, provider="one", served="parent")
+    child = dict(session="history", kind="collab_spawn", model="one/auto/m",
+                 provider="one", served="m", status=200, sealedTask=True)
+    rejection = dict(session="history", kind="collab_spawn", model="one/group/m",
+                     status=400, error="sealed subagent task")
+
+    def event(second, record, **overrides):
+        stamp = f"2026-01-01T00:00:{second:02}Z"
+        return json.dumps(dict(record, time=stamp, **overrides)) + "\n"
+
+    with gzip.open(logs / "old.jsonl.gz", "wt") as archive:
+        archive.write(event(0, parent))
+        archive.write(event(1, child, model="one/group/m"))
+        archive.write(event(2, child, model="codex/m", provider="codex"))
+    live = logs / "today.jsonl"
+    live.write_text("".join([
+        event(8, parent, session="current-ab", kind="agent_created_thread"),
+        event(7, child, model="one/other/m"),
+        event(6, parent, provider="two"),
+        event(5, rejection),
+        event(4, child, model="one/mismatch/m", provider="two"),
+        event(4, child, model="one/auto/alias"),
+        event(4, child, model="one/unsealed/m", sealedTask=False),
+        event(3, child, prompt="private"),
+    ]))
+    command = [sys.executable, "-ISB", script]
+    before = contents(user)
+    assert json.loads(subprocess.check_output(command, env=env)) == {
+        "parent": ["one", "parent"], "thread_byte": 171,
+        "confirmed": ["codex/m", "one/auto/m"], "rejected": ["one/group/m"],
+    }
+    assert contents(user) == before
+    with live.open("a") as stream:
+        stream.write(event(9, child, session="current-ab", model="one/group/m"))
+    assert "one/group/m" in json.loads(subprocess.check_output(command, env=env))["confirmed"]
+    env["CODEX_THREAD_ID"] = "unknown-ab"
+    missing = subprocess.run(command, env=env, capture_output=True)
+    assert missing.returncode != 0 and not missing.stdout
+
+
+def test_magpie_script_collision_preserves_existing_file(client):
+    user, call, _, _ = client
+    script = user / ".codex/praxis/magpie_v2.py"
+    script.parent.mkdir(parents=True)
+    script.write_bytes(b"local script")
+    assert "Existing files" in call("install", "codex", "--replace", code=2)
+    assert contents(user) == {".codex/praxis/magpie_v2.py": b"local script"}
 
 
 def test_upgrade_and_rollback(client, tmp_path):

@@ -7,6 +7,7 @@ namespace Praxis;
 
 internal sealed class Bundle
 {
+    internal const string MagpieCheck = ".codex/praxis/magpie_v2.py";
     private readonly SortedDictionary<string, byte[]> files = new(StringComparer.Ordinal);
     private readonly HashSet<string> skills = new(StringComparer.Ordinal);
     public string Output { get; }
@@ -52,6 +53,9 @@ internal sealed class Bundle
         string[] platforms = ["codex", "zcode"];
         foreach (var host in platforms)
             Add($".{host}/AGENTS.md", core + "\n" + Take($"platforms/{host}.md"));
+        // Older packages predate the helper. CheckLinks requires it when referenced.
+        if (input.Remove("platforms/magpie_v2.py", out var script))
+            Add(MagpieCheck, script);
         foreach (var role in new[] { "explorer", "worker", "reviewer" })
             Role(role, Take($"roles/{role}.md"));
 
@@ -166,6 +170,7 @@ internal sealed class Bundle
                     else if (part != ".") parts.Add(part);
                 }
                 var target = string.Join('/', parts);
+                if (key == ".codex/AGENTS.md" && target == MagpieCheck && files.ContainsKey(target)) continue;
                 if (!files.ContainsKey(target) || !target.StartsWith(skill ? ".agents/skills/" : ".agents/", StringComparison.Ordinal))
                     throw new InvalidDataException($"{key}: broken {(skill ? "skill" : "instruction")} link {link}");
                 if (!skill && manual.Contains(target)) throw new InvalidDataException($"Route to explicit-only skill {link}");

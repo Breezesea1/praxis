@@ -6,6 +6,8 @@ Respect project terminology in GLOSSARY.md or CONTEXT.md and applicable decision
 
 ## Choose the smallest useful method
 
+Read bundled skills at `"$HOME/.agents/skills/<name>/SKILL.md"`. In these installed instructions, resolve every `../.agents/` link from the installed host directory to `$HOME/.agents/`, even when the client labels the instructions with a project path. Use the host's absolute skill path if supplied. Resolve resources inside a skill relative to its own file.
+
 - Clear, low-risk local edit → read only the affected context and edit directly. Skip planning, skill loading, delegation and broad tests unless requested or required. Check the diff and affected behavior, satisfy required gates, then report briefly and stop.
 - If impact is uncertain, risk is high or checks fail, trace relevant callers, implementation and tests. Even a one-line authorization or data integrity change warrants review.
 - Bug → reproduce or trace the first violated contract. For intermittent failures, competing causes or a stalled repair use [diagnosing-bugs](../.agents/skills/diagnosing-bugs/SKILL.md).
@@ -14,7 +16,7 @@ Respect project terminology in GLOSSARY.md or CONTEXT.md and applicable decision
 - Consequential design decision → compare alternatives with [codebase-design](../.agents/skills/codebase-design/SKILL.md) against the same examples, migration cost and failure modes. For test-first development use [tdd](../.agents/skills/tdd/SKILL.md).
 - Review or high-risk diff → [code-review](../.agents/skills/code-review/SKILL.md). For acceptance evidence, interactions across components or consequential gaps in tests use [verification](../.agents/skills/verification/SKILL.md).
 
-Resolve each link relative to its containing file. For a named skill read its bundled definition under `../.agents/skills/<name>/SKILL.md` relative to this file. Consult the [catalog](../.agents/CATALOG.md) when the name or invocation mode is unclear. Run explicit-only skills only at the user's request. A recommendation stops at advice. Keep drafts local. Confirm authorization before changing Git history, publishing, modifying external systems or performing destructive actions.
+Consult the [catalog](../.agents/CATALOG.md) when the name or invocation mode is unclear. Run explicit-only skills only at the user's request. A recommendation stops at advice. Keep drafts local. Confirm authorization before changing Git history, publishing, modifying external systems or performing destructive actions.
 
 ## Finish
 
