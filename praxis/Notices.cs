@@ -3,7 +3,7 @@ namespace Praxis;
 internal static class Notices
 {
     public const string Mit = """
-        YamlDotNet 18.1.0 — Copyright (c) Antoine Aubry and contributors
+        YamlDotNet 18.1.2 — Copyright (c) Antoine Aubry and contributors
         .NET Runtime — Copyright (c) .NET Foundation and Contributors
 
         MIT License
