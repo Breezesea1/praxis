@@ -178,6 +178,28 @@ def test_codex_preferences_follow_managed_role(client, tmp_path):
     assert [p.read_bytes() for p in (tmp_path / "cache").glob("explorer-*.toml")] == [saved]
 
 
+@pytest.mark.parametrize("pref", [b'model = "local/test"\n', b'model_reasoning_effort = "high"\n'])
+def test_codex_single_lock_can_be_removed_before_rollback(client, tmp_path, pref):
+    user, call, select, _ = client
+    call("install", "codex")
+    role = user / ".codex/agents/worker.toml"
+    stock = role.read_bytes()
+    role.write_bytes(pref + stock)
+
+    shutil.copytree(ROOT / "harness", tmp_path / "harness")
+    with (tmp_path / "harness/roles/worker.md").open("ab") as f:
+        f.write(b"\nUpdated instructions.\n")
+    select(tmp_path, "next.zip")
+    call("update", "--offline")
+    updated = role.read_bytes()
+    assert updated.startswith(pref) and b"Updated instructions." in updated
+
+    role.write_bytes(updated.removeprefix(pref))
+    call("status")
+    call("rollback")
+    assert role.read_bytes() == stock
+
+
 def test_codex_preferences_do_not_hide_drift(client):
     user, call, _, _ = client
     call("install", "codex")

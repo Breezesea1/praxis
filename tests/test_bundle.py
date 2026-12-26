@@ -25,6 +25,7 @@ def test_native_roles_and_shared_skills(repo):
         assert codex["name"] == zcode["name"] == name
         assert codex["description"] == zcode["description"]
         assert codex["developer_instructions"].strip() == body.strip()
+        assert {"model", "model_reasoning_effort"}.isdisjoint(codex)
         assert zcode["injectAgentsMd"] is True
         if name == "worker":
             assert "tools" not in zcode and "sandbox_mode" not in codex
@@ -36,6 +37,9 @@ def test_native_roles_and_shared_skills(repo):
         assert yaml.safe_load(data.split("---\n")[1])["name"] == name
     assert b"EnterPlanMode" not in files[".codex/AGENTS.md"]
     assert b"EnterPlanMode" in files[".zcode/AGENTS.md"]
+    for term in (b"list_agent_models", b"`model`", b"`reasoning_effort`", b"OpenAI"):
+        assert term in files[".codex/AGENTS.md"]
+        assert term not in files[".zcode/AGENTS.md"]
 
 
 def test_both_hosts_reach_shared_methods_directly(repo):
