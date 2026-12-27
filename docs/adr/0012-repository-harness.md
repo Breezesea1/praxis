@@ -1,6 +1,6 @@
 # 0012. Build offline harnesses from shared engineering practices
 
-Accepted. This replaces the configuration projection and client installation design through ADR-0011.
+Historical decision. [ADR-0015](0015-native-workflow-files.md) supersedes the build and platform adapter design.
 
 ## Decision
 

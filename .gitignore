@@ -1,4 +1,4 @@
-# Local clients, environments and generated bundles
+# Local client settings, experiments and test environments
 /.venv/
 /.zcode/
 /.zcodeignore
@@ -7,10 +7,6 @@
 /work/
 /ref/
 /dist/
-/praxis/bin/
-/praxis/obj/
-/tests/bin/
-/tests/obj/
 __pycache__/
 *.py[cod]
 .pytest_cache/

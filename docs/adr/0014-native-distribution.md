@@ -1,6 +1,6 @@
 # 0014. Distribute the native CLI and configuration separately
 
-Accepted. Supersedes the distribution assumptions of ADR-0012. Keep the shared library from ADR-0013.
+Superseded by [ADR-0015](0015-native-workflow-files.md). The following describes the retired distribution model.
 
 Publish a .NET 11 Native AOT executable per OS and architecture. A release asset named `praxis-config.zip` carries the validated contents of `harness/` including the public names in `praxis.json`. It excludes client installations, evaluation fixtures, the reference clone and user state.
 
