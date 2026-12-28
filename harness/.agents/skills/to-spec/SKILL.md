@@ -1,14 +1,12 @@
 ---
 name: to-spec
-description: Only on explicit request. Write an agreed specification using the conversation and project evidence.
+description: Only on explicit request. Write an agreed specification for the project's issue tracker or return a requested draft.
 disable-model-invocation: true
 ---
 
 Proceed only if the user asked to run `to-spec`. Otherwise return to the original task.
 
-This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
-
-Use the project tracker conventions if configured. Default to a local draft. A request for a draft never authorizes external writes.
+Always read and follow the [delivery rules](../issue-tracker.md) first, even when the project has no tracker configuration. Synthesize the agreed scope from the conversation and project evidence without reopening requirements.
 
 ## Process
 
@@ -18,7 +16,9 @@ Use the project tracker conventions if configured. Default to a local draft. A r
 
 Record any unconfirmed test seams as open points.
 
-3. Draft the spec below. Publish or label it only when explicitly authorized. Keep unresolved decisions visible.
+3. Write the spec using the template below. Keep unresolved decisions visible.
+
+4. For a draft only, return the spec and stop. For an authorized hosted destination, publish one issue and return its link for subsequent ticket breakdowns. Apply labels only as authorized. For Local Markdown, the default path is `.scratch/<feature-slug>/spec.md`.
 
 <spec-template>
 

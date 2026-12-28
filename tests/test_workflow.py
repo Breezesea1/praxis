@@ -104,6 +104,21 @@ def test_skill_catalog_and_invocation_policy():
         assert (SKILLS / resource).read_bytes()
 
 
+def test_spec_and_ticket_delivery():
+    for name in ("to-spec", "to-tickets"):
+        _, body = frontmatter(SKILLS / name / "SKILL.md")
+        assert "Always read and follow the [delivery rules](../issue-tracker.md)" in body
+        assert "Default to a local draft" not in body
+        assert "Return the approved breakdown inline by default" not in body
+
+    rules = (SKILLS / "issue-tracker.md").read_text(encoding="utf-8")
+    for term in (
+        "docs/agents/issue-tracker.md", "GitHub", "GitLab", "Local Markdown", "draft only",
+        "ask where to deliver", "standing user authorization", "Never fall back to local files",
+    ):
+        assert term in rules
+
+
 def test_local_links_and_automatic_routes():
     instructions = {CODEX / "AGENTS.md", ZCODE / "AGENTS.md", SHARED / "coordination.md"}
     for path in instructions | set(SHARED.rglob("*.md")):

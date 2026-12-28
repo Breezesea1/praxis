@@ -15,8 +15,8 @@
 - [setup-matt-pocock-skills](skills/setup-matt-pocock-skills/SKILL.md)  Only on explicit request. Configure project tracking, triage labels and glossary conventions.
 - [teach](skills/teach/SKILL.md)  Only on explicit request. Teach a skill or concept in this workspace.
 - [to-questionnaire](skills/to-questionnaire/SKILL.md)  Only on explicit request. Prepare a questionnaire for someone who holds missing information.
-- [to-spec](skills/to-spec/SKILL.md)  Only on explicit request. Write an agreed specification using the conversation and project evidence.
-- [to-tickets](skills/to-tickets/SKILL.md)  Only on explicit request. Split an agreed outcome into verifiable tickets and their dependencies.
+- [to-spec](skills/to-spec/SKILL.md)  Only on explicit request. Write an agreed specification for the project's issue tracker or return a requested draft.
+- [to-tickets](skills/to-tickets/SKILL.md)  Only on explicit request. Split an agreed outcome into verifiable tickets and publish the approved breakdown to the project's tracker.
 - [triage](skills/triage/SKILL.md)  Only on explicit request. Assess issues and external PRs, verify reports and draft actionable briefs.
 - [wait-what](skills/wait-what/SKILL.md)  Only on explicit request. Explain the last message again more clearly.
 - [wayfinder](skills/wayfinder/SKILL.md)  Only on explicit request. Map a multi-session project into decision tickets and resolve them in order.
