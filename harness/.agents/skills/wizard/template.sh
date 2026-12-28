@@ -24,9 +24,9 @@ TOTAL_STAGES=0
 
 _STAGE_INDEX=0
 ENV_FILE="${ENV_FILE:-.env}"
-WRITTEN_ENV=()    # KEYs written to ENV_FILE this run
-WRITTEN_SECRET=() # secret NAMEs set this run
-SKIPPED=()        # things we couldn't do (e.g. gh missing)
+WRITTEN_ENV=()    # Local keys and their destination paths
+WRITTEN_CI=()     # CI destinations and names set this run
+PENDING_CI=()     # CI writes still to do by hand
 
 # _clear wipes the terminal so only the current step is on screen. No-op when
 # output isn't a terminal, so piped logs stay readable.
@@ -42,8 +42,8 @@ banner() {
   printf '\n%s%s  %s%s\n' "$BOLD" "$BLUE" "$1" "$RESET"
   printf '%s  %s stages%s\n\n' "$DIM" "$TOTAL_STAGES" "$RESET"
   printf '%s  You drive the browser; this wizard tells you exactly what to do and\n' "$DIM"
-  printf '  captures the values you copy back. Stop any time with Ctrl-C and re-run\n'
-  printf '  later, since it remembers values already saved.%s\n' "$RESET"
+  printf '  captures the values you copy back. Stop any time with Ctrl-C and rerun\n'
+  printf '  later to finish the remaining steps.%s\n' "$RESET"
   pause "Ready to start?"
 }
 
@@ -94,6 +94,7 @@ confirm() {
 _existing() {
   [[ -f "$ENV_FILE" ]] || return 1
   local line value sq="'\\''"; line=$(grep -E "^${1}=" "$ENV_FILE" | tail -n1) || return 1
+  line="${line%$'\r'}"
   value="${line#*=}"
   if [[ "$value" == \'*\' ]]; then value="${value:1:${#value}-2}"; value="${value//"$sq"/\'}"
   elif [[ "$value" == \"*\" ]]; then
@@ -103,31 +104,30 @@ _existing() {
   printf '%s' "$value"
 }
 
-# ask KEY "Prompt" reads a value into $KEY. Offers the existing .env value as
-# a default on re-runs (Enter keeps it). Visible input (non-secret), edited
-# with Readline. Fails at EOF with no input.
+# ask KEY "Prompt" [--local-default] reads visible input into $KEY. Opt in
+# to offering the value from ENV_FILE only when this key is stored there.
 ask() {
-  local key="$1" prompt="$2" current input s=$'\001' e=$'\002' p rc=0
-  current=$(_existing "$key" || true)
+  local key="$1" prompt="$2" current="" input s=$'\001' e=$'\002' p rc=0
+  if [[ "${3:-}" == --local-default ]]; then current=$(_existing "$key" || true); fi
   # Readline needs the colour codes wrapped in \001..\002 to place the cursor.
   p="  $s$BOLD$e$prompt$s$RESET$e "
   [[ -n "$current" ]] && p+="$s$DIM$e[Enter keeps current]$s$RESET$e "
-  read -e -r -p "$p" input || rc=1
+  IFS= read -e -r -p "$p" input || rc=1
   if (( rc )) && [[ -z "$input" ]]; then return 1; fi
   [[ -z "$input" && -n "$current" ]] && input="$current"
   printf -v "$key" '%s' "$input"
 }
 
-# ask_secret KEY "Prompt" is like ask, but input is hidden.
+# ask_secret KEY "Prompt" [--local-default] is like ask, but input is hidden.
 ask_secret() {
-  local key="$1" prompt="$2" current input rc=0
-  current=$(_existing "$key" || true)
+  local key="$1" prompt="$2" current="" input rc=0
+  if [[ "${3:-}" == --local-default ]]; then current=$(_existing "$key" || true); fi
   if [[ -n "$current" ]]; then
     printf '  %s%s%s %s[Enter keeps current]%s ' "$BOLD" "$prompt" "$RESET" "$DIM" "$RESET"
   else
     printf '  %s%s%s ' "$BOLD" "$prompt" "$RESET"
   fi
-  read -rs input || rc=1
+  IFS= read -rs input || rc=1
   printf '\n'
   if (( rc )) && [[ -z "$input" ]]; then return 1; fi
   [[ -z "$input" && -n "$current" ]] && input="$current"
@@ -146,49 +146,92 @@ write_env() {
   cat "$tmp" > "$ENV_FILE"
   rm -f "$tmp"
   printf -v "$key" '%s' "$value"
-  WRITTEN_ENV+=("$key")
+  WRITTEN_ENV+=("$key → $ENV_FILE")
   printf '  %s✓ wrote%s %s → %s\n' "$GREEN" "$RESET" "$key" "$ENV_FILE"
 }
 
-# set_secret NAME VALUE sets a GitHub Actions repo secret via gh. Falls back
-# to a warning (and records it) if gh is unavailable or unauthenticated.
-set_secret() {
-  local name="$1" value="$2"
-  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-    if printf '%s' "$value" | gh secret set "$name" >/dev/null 2>&1; then
-      WRITTEN_SECRET+=("$name")
-      printf '  %s✓ set%s GitHub secret %s\n' "$GREEN" "$RESET" "$name"
-      return
-    fi
-  fi
-  SKIPPED+=("GitHub secret $name (set it manually: gh secret set $name)")
-  warn "skipped GitHub secret $name: gh not ready; set it later"
+# pending_ci "Destination and variable name" records a manual CI task.
+pending_ci() {
+  PENDING_CI+=("$1")
+  warn "$1 still needs to be set manually"
 }
 
-# set_var NAME VALUE sets a GitHub Actions repo variable (non-secret).
-set_var() {
-  local name="$1" value="$2"
-  if command -v gh >/dev/null 2>&1 && gh auth status >/dev/null 2>&1; then
-    if gh variable set "$name" --body "$value" >/dev/null 2>&1; then
-      printf '  %s✓ set%s GitHub variable %s\n' "$GREEN" "$RESET" "$name"
-      return
-    fi
+# Show only destination flags in the summary. Values travel on stdin.
+_ci_scope() {
+  while (( $# )); do
+    case "$1" in
+      --repo|--env|--scope|--group|--org|--app|-R|-e|-s|-g|-o|-a)
+        if (( $# >= 2 )); then
+          printf ' %s %s' "$1" "$2"
+          shift
+        fi
+        ;;
+      --repo=*|--env=*|--scope=*|--group=*|--org=*|--app=*|-[Resgoa]?*)
+        printf ' %s' "$1"
+        ;;
+    esac
+    shift
+  done
+}
+
+# _set_hosted "Destination and name" VALUE COMMAND [ARGS...] passes the
+# value over stdin. On failure, record the manual task and continue the stages.
+_set_hosted() {
+  local destination="$1" value="$2"
+  shift 2
+  destination+="$(_ci_scope "$@")"
+  if command -v "$1" >/dev/null 2>&1 && printf '%s' "$value" | "$@" >/dev/null 2>&1; then
+    WRITTEN_CI+=("$destination")
+    printf '  %s✓ set%s %s\n' "$GREEN" "$RESET" "$destination"
+  else
+    pending_ci "$destination"
   fi
-  SKIPPED+=("GitHub variable $name")
-  warn "skipped GitHub variable $name, gh not ready; set it later"
+}
+
+# The optional arguments select the project-configured repository and scope.
+# set_secret NAME VALUE [GH FLAGS...] sets a GitHub Actions secret.
+set_secret() {
+  _set_hosted "GitHub Actions secret $1" "$2" gh secret set "$1" "${@:3}"
+}
+
+# set_var NAME VALUE [GH FLAGS...] sets a GitHub Actions variable.
+set_var() {
+  _set_hosted "GitHub Actions variable $1" "$2" gh variable set "$1" "${@:3}"
+}
+
+# set_gitlab_secret NAME VALUE [GLAB FLAGS...] creates a masked, literal
+# GitLab CI/CD variable. Use the project's update workflow for existing values.
+set_gitlab_secret() {
+  _set_hosted "GitLab CI/CD masked variable $1" "$2" glab variable set "$1" --masked --raw "${@:3}"
+}
+
+# set_gitlab_var NAME VALUE [GLAB FLAGS...] creates a GitLab CI/CD variable.
+set_gitlab_var() {
+  _set_hosted "GitLab CI/CD variable $1" "$2" glab variable set "$1" "${@:3}"
 }
 
 # finish clears, then shows a closing summary of everything configured.
 finish() {
   _clear
-  printf '\n%s%s  ✓ Setup complete%s\n' "$BOLD" "$GREEN" "$RESET"
-  (( ${#WRITTEN_ENV[@]} ))    && note "wrote ${#WRITTEN_ENV[@]} value(s) to $ENV_FILE: ${WRITTEN_ENV[*]}"
-  (( ${#WRITTEN_SECRET[@]} )) && note "set ${#WRITTEN_SECRET[@]} GitHub secret(s): ${WRITTEN_SECRET[*]}"
-  if (( ${#SKIPPED[@]} )); then
+  local destination
+  printf '\n'
+  if (( ${#PENDING_CI[@]} )); then
+    warn "Setup incomplete"
+  else
+    printf '%s%s  ✓ Setup complete%s\n' "$BOLD" "$GREEN" "$RESET"
+  fi
+  if (( ${#WRITTEN_ENV[@]} )); then
+    for destination in "${WRITTEN_ENV[@]}"; do note "wrote $destination"; done
+  fi
+  if (( ${#WRITTEN_CI[@]} )); then
+    for destination in "${WRITTEN_CI[@]}"; do note "set $destination"; done
+  fi
+  if (( ${#PENDING_CI[@]} )); then
     printf '\n'; warn "still to do by hand:"
-    for s in "${SKIPPED[@]}"; do note "  - $s"; done
+    for destination in "${PENDING_CI[@]}"; do note "  - $destination"; done
   fi
   printf '\n'
+  (( ${#PENDING_CI[@]} == 0 ))
 }
 
 # ──────────────────────────────────────────────────────────────────────────
@@ -206,15 +249,14 @@ banner "Stripe setup"
 
 # ── Example stage: replace with your real steps ───────────────────────────
 stage "Stripe: API keys"
-say "We'll grab your Stripe test keys and store them for local dev + CI."
+say "We'll grab your Stripe test keys and store them for local development."
 open_url "https://dashboard.stripe.com/test/apikeys"
 step "On the API keys page, copy the Publishable key (starts pk_test_)."
-ask STRIPE_PUBLISHABLE_KEY "Paste the publishable key:"
+ask STRIPE_PUBLISHABLE_KEY "Paste the publishable key:" --local-default
 step "Click 'Reveal test key' on the Secret key row, then copy it."
-ask_secret STRIPE_SECRET_KEY "Paste the secret key:"
+ask_secret STRIPE_SECRET_KEY "Paste the secret key:" --local-default
 write_env STRIPE_PUBLISHABLE_KEY "$STRIPE_PUBLISHABLE_KEY"
 write_env STRIPE_SECRET_KEY "$STRIPE_SECRET_KEY"
-set_secret STRIPE_SECRET_KEY "$STRIPE_SECRET_KEY"   # CI needs this one
 # ──────────────────────────────────────────────────────────────────────────
 
 finish

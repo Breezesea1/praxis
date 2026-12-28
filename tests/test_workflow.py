@@ -46,6 +46,9 @@ def test_shared_engineering_rules():
     core, codex_rules = codex.split("### Codex\n")
     zcode_core, zcode_rules = zcode.split("### ZCode\n")
     assert core == zcode_core
+    priority = ("user's current request", "project configuration", "established project conventions", "skill defaults")
+    positions = [core.index(term) for term in priority]
+    assert positions == sorted(positions)
     assert "EnterPlanMode" in zcode_rules and "EnterPlanMode" not in codex
     for term in ("list_agent_models", "`wait_agent`", "`model_reasoning_effort`", "`reasoning_effort`",
                  "`agent_type`", 'fork_turns = "none"', "fork_context = false"):
@@ -117,6 +120,68 @@ def test_spec_and_ticket_delivery():
         "ask where to deliver", "standing user authorization", "Never fall back to local files",
     ):
         assert term in rules
+
+
+def test_tracker_lookup_precedes_local_planning():
+    for name in ("implement", "implement-spec", "triage", "wayfinder"):
+        _, body = frontmatter(SKILLS / name / "SKILL.md")
+        assert "](../issue-tracker.md)" in body.split("\n\n")[1], name
+
+    rules = (SKILLS / "issue-tracker.md").read_text(encoding="utf-8")
+    assert "failed or incomplete query" in rules
+    assert "docs/agents/triage-labels.md" in rules
+    _, spec = frontmatter(SKILLS / "implement-spec/SKILL.md")
+    assert spec.index("child tickets") < spec.index("derive slices")
+    assert "If tickets are absent, derive the slices locally" not in spec
+
+
+def test_wayfinder_and_triage_respect_tracker_storage():
+    _, wayfinder = frontmatter(SKILLS / "wayfinder/SKILL.md")
+    assert "Wayfinding operations" in wayfinder
+    assert "locally or inline" not in wayfinder
+    assert "Local Markdown" in wayfinder and "draft only" in wayfinder
+    assert "project's label mapping" in wayfinder
+    assert wayfinder.count("wayfinder:map") == wayfinder.count("wayfinder:<type>") == 1
+    assert "only labels a map" not in wayfinder
+    _, triage = frontmatter(SKILLS / "triage/SKILL.md")
+    assert "GitLab" in triage and "MR" in triage
+    assert "write to `.out-of-scope/`, link to it" not in triage
+    rejection = (SKILLS / "triage/OUT-OF-SCOPE.md").read_text(encoding="utf-8")
+    assert "only when the project explicitly" in rejection
+    brief = (SKILLS / "triage/AGENT-BRIEF.md").read_text(encoding="utf-8")
+    assert "GitLab" in brief.split("\n\n")[1]
+
+
+def test_setup_preserves_existing_project_choices():
+    _, setup = frontmatter(SKILLS / "setup-matt-pocock-skills/SKILL.md")
+    assert "existing PR/MR request-surface flags" in setup
+    assert "existing role-to-label mappings" in setup
+    assert "`.scratch/` directory does not select a tracker" in setup
+    assert "keep both in sync" in setup
+    assert "If `CLAUDE.md` exists, edit it" not in setup
+    assert "](../issue-tracker.md)" in setup
+
+
+def test_project_glossary_and_local_output_defaults():
+    for path in (
+        "setup-matt-pocock-skills/SKILL.md",
+        "setup-matt-pocock-skills/domain.md",
+        "improve-codebase-architecture/SKILL.md",
+        "domain-modeling/SKILL.md",
+    ):
+        text = (SKILLS / path).read_text(encoding="utf-8")
+        assert "CONTEXT.md" in text and "GLOSSARY.md" in text, path
+        assert "context map" in text, path
+    _, review = frontmatter(SKILLS / "improve-codebase-architecture/SKILL.md")
+    assert "read-only apart from the report" in review
+    assert "Never create a second glossary" in review
+    assert review.index("configured report path") < review.index("OS temp directory")
+    for name in ("pr", "tdd", "wait-what"):
+        _, body = frontmatter(SKILLS / name / "SKILL.md")
+        assert "project's glossary" in body, name
+    for name in ("handoff", "prototype", "teach", "to-questionnaire"):
+        _, body = frontmatter(SKILLS / name / "SKILL.md")
+        assert "requested or project-configured" in body, name
 
 
 def test_local_links_and_automatic_routes():

@@ -5,7 +5,7 @@ description: Build and sharpen a project's domain model. Use when discussing cod
 
 # Domain Modeling
 
-Use the glossary already chosen by the project. When CONTEXT.md holds domain vocabulary, treat references to GLOSSARY.md as that file. In discussion-only work propose wording inline. The file updates below apply only when documentation changes are in scope.
+Follow the project's domain guidance and context map. When CONTEXT.md holds domain vocabulary, treat references to GLOSSARY.md as that file. In discussion-only work propose wording inline. The file updates below apply only when documentation changes are in scope.
 
 Actively build and sharpen the project's domain model as you design. This is the *active* discipline: challenging terms, inventing edge-case scenarios, and writing the glossary and decisions down the moment they crystallise. (Merely *reading* `GLOSSARY.md` for vocabulary is not this skill: that's a one-line habit any skill can do. This skill is for when you're changing the model, not just consuming it.)
 
@@ -39,7 +39,7 @@ If a `GLOSSARY-MAP.md` exists at the root, the repo has multiple contexts. The m
 │       └── docs/adr/
 ```
 
-Create files lazily: only when you have something to write. If no `GLOSSARY.md` exists, create one when the first term is resolved. If no `docs/adr/` exists, create it when the first ADR is needed.
+Use the established glossary and ADR paths for each context. Create a file only for an agreed entry when no corresponding document exists. The example paths above are defaults for new layouts.
 
 ## During the session
 
@@ -61,7 +61,7 @@ When the user states how something works, check whether the code agrees. If you 
 
 ### Update GLOSSARY.md inline
 
-When a term is resolved, update `GLOSSARY.md` right there. Don't batch these up: capture them as they happen. Use the format in [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md).
+When a term is resolved and edits are in scope, update the chosen glossary immediately. Follow the existing format or use [GLOSSARY-FORMAT.md](./GLOSSARY-FORMAT.md) for a new glossary.
 
 `GLOSSARY.md` should be totally devoid of implementation details. Do not treat `GLOSSARY.md` as a spec, a scratch pad, or a repository for implementation decisions. It is a glossary and nothing else.
 

@@ -1,18 +1,14 @@
 ---
 name: triage
-description: Only on explicit request. Assess issues and external PRs, verify reports and draft actionable briefs.
+description: Only on explicit request. Triage issues, pull requests and merge requests using the project's tracker and labels.
 disable-model-invocation: true
 ---
 
 Proceed only if the user asked to run `triage`. Otherwise return to the original task.
 
-# Triage
+First apply the [tracker rules](../issue-tracker.md). Resolve the project's triage label mapping, request types and discovery settings before querying. For assessments, propose transitions and draft briefs or comments in chat. Only apply authorized changes to the specified items.
 
-For an assessment, propose the transition and draft any brief or comment. Apply the mutation steps below only to actions and issues explicitly authorized by the user.
-
-Move issues on the project issue tracker through a small state machine of triage roles.
-
-If this repo treats external pull requests as a request surface (see the issue-tracker config), triage covers them too: **a PR is an issue with attached code**, using the same roles, same states, and same machine, with a few deltas marked "for a PR" below. Resolve a bare `#42` to an issue or PR per the tracker config.
+Below, PR covers GitHub pull requests and GitLab merge requests (MRs). Use the project's operations and references. On GitLab, `#42` is an issue and `!42` an MR. On GitHub, check which type owns `#42`. For Local Markdown use the configured status and comments fields.
 
 Every comment or issue posted to the issue tracker during triage **must** start with this disclaimer:
 
@@ -23,7 +19,7 @@ Every comment or issue posted to the issue tracker during triage **must** start 
 ## Reference docs
 
 - [AGENT-BRIEF.md](AGENT-BRIEF.md): how to write durable agent briefs
-- [OUT-OF-SCOPE.md](OUT-OF-SCOPE.md): how the `.out-of-scope/` knowledge base works
+- [OUT-OF-SCOPE.md](OUT-OF-SCOPE.md) for projects that explicitly maintain a local rejection archive
 
 ## Roles
 
@@ -65,28 +61,25 @@ Query the issue tracker and present three buckets, oldest first:
 2. **`needs-triage`**: evaluation in progress.
 3. **`needs-info` with reporter activity since the last triage notes**: needs re-evaluation.
 
-When PRs are in scope, include external PRs in these buckets and tag each line `[PR]` or `[issue]`. Discovery surfaces only *external* PRs (the tracker config defines who counts as external), so a collaborator's in-flight PR is not triage work. This filter is discovery-only; an explicitly named PR is always triaged regardless of author.
+Include external PRs or MRs in discovery only when the project enables them as a request surface. Use its definition of external contributors and mark each result `[PR]`, `[MR]` or `[issue]`. A directly named request can be triaged regardless of author.
 
 Show counts and a one-line summary per item. Let the maintainer pick.
 
 ## Triage a specific issue or PR
 
-1. **Gather context.** Read the full issue or PR (body, comments, labels, author, dates; for a PR, the diff too). Parse any prior triage notes so you don't re-ask resolved questions. Explore the codebase using the project's domain glossary, respecting ADRs in the area. Run two checks against the codebase: (a) **redundancy**: search for an existing implementation of the requested behavior by domain concept (not just the request's wording), and report where you looked. If found, it's an already-implemented `wontfix` (step 5). (b) **prior rejection**: read `.out-of-scope/*.md` and surface any that resembles this request.
+1. **Gather context.** Read the item, comments, labels, author, dates and any diff. Reuse prior answers. Check the project glossary, relevant ADRs and existing implementations by domain concept. Report where you looked. Search the tracker for similar rejected requests. Also check the rejection archive if the project explicitly uses one.
 
 2. **Recommend.** Tell the maintainer your category and state recommendation with reasoning, plus a brief codebase summary relevant to the request (including whether it's already implemented). Wait for direction.
 
 3. **Verify the claim.** Before any grilling, check that the claim holds up. For a bug, reproduce it from the reporter's steps. For a PR, confirm the diff does what it claims: check it out, run the relevant tests or commands. Report what happened: confirmed (with code path), failed, or insufficient detail (a strong `needs-info` signal). A confirmed verification makes a much stronger agent brief.
 
-4. **Grill (if needed).** If the request needs fleshing out, use [grilling](../grilling/SKILL.md) and [domain modeling](../domain-modeling/SKILL.md), and grill it into shape a round of questions at a time, sharpening domain terms and updating `GLOSSARY.md`/ADRs inline as decisions land.
+4. **Grill (if needed).** Use [grilling](../grilling/SKILL.md) and [domain modeling](../domain-modeling/SKILL.md) to clarify open decisions. Edit the project's glossary or ADRs only within the requested documentation scope.
 
 5. **Apply the outcome:**
    - `ready-for-agent`: post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)).
    - `ready-for-human`: same structure as an agent brief, but note why it can't be delegated (judgment calls, external access, design decisions, manual testing).
    - `needs-info`: post triage notes (template below).
-   - For `wontfix`, close the issue, with the comment depending on *why*:
-     - **Already implemented**: the change already exists in the codebase. Point to where it lives; do **not** write to `.out-of-scope/` (that KB is for *rejected* requests, not built ones).
-     - **Rejected (bug)**: give a polite explanation, then close.
-     - **Rejected (enhancement)**: write to `.out-of-scope/`, link to it from a comment, then close ([OUT-OF-SCOPE.md](OUT-OF-SCOPE.md)).
+   - For `wontfix`, record the reason on the tracker before closing. Point to the implementation for existing features. Explain rejected bugs and enhancements. Only mirror rejected enhancements to an explicitly configured [rejection archive](OUT-OF-SCOPE.md) when file edits are authorized.
    - `needs-triage`: apply the role. Optional comment if there's partial progress.
 
 ## Quick state override

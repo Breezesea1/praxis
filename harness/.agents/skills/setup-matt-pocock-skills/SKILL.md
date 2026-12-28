@@ -8,119 +8,58 @@ Proceed only if the user asked to run `setup-matt-pocock-skills`. Otherwise retu
 
 # Configure this project
 
-Scaffold the per-repo configuration that the engineering skills assume:
+Configure the project's issue tracker, triage labels, and domain documentation. A rerun should preserve existing choices and fill gaps or apply requested changes.
 
-- **Issue tracker**: where issues live (GitHub by default; local markdown is also supported out of the box)
-- **Triage labels**: the strings used for the five canonical triage roles
-- **Domain docs**: where `GLOSSARY.md` and ADRs live, and the consumer rules for reading them
+## 1. Explore and resolve choices
 
-This is a prompt-driven skill, not a deterministic script. Explore, present what you found, confirm with the user, then write.
+Read the root `AGENTS.md` and `CLAUDE.md`, their `## Agent skills` blocks, and the project docs they reference. Check `docs/agents/` for prior setup, local Git remotes and available tracker tools, and whether `triage` is installed. Find the project's glossary, any context map, and the shared and context-specific ADR paths.
 
-## Process
+Resolve each choice in this order:
 
-### 1. Explore
+1. The user's explicit selection for this run.
+2. Existing project configuration and applicable standing user preferences.
+3. Evidence from actual tools and paths, such as an identifiable tracker remote or an existing glossary map.
+4. Skill defaults for gaps where they fit the project.
+5. Ask only about choices that remain unresolved. If project settings and standing preferences disagree and their scope does not resolve the conflict, ask which to use.
 
-Look at the current repo to understand its starting state. Read whatever exists; don't assume:
-
-- `git remote -v` and `.git/config`: is this a GitHub repo? Which one?
-- `AGENTS.md` and `CLAUDE.md` at the repo root: does either exist? Is there already an `## Agent skills` section in either?
-- Check existing GLOSSARY.md or CONTEXT.md and their map files. Keep the established domain glossary in place and distinguish it from unrelated agent instructions.
-- `docs/adr/` and any `src/*/docs/adr/` directories
-- `docs/agents/`: does this skill's prior output already exist?
-- `.scratch/`: a sign that a local-markdown issue tracker convention is already in use
-- Is the `triage` skill installed? (a `triage` skill folder alongside this one, or `triage` in your available skills.) This decides whether Section B runs at all.
-- [Bounded contexts](https://martinfowler.com/bliki/BoundedContext.html), in the DDD sense. Almost every repo has just one.
-
-### 2. Present findings and ask
-
-Summarise what's present and what's missing. Then take the sections in order. One section, one answer, then the next.
-
-Lead each section with the recommended answer so the user can accept it in a word. Give a one-line explainer only when the choice genuinely branches; skip the section entirely when exploration already settled it (Section B when `triage` isn't installed, Section C when there's only one bounded context).
-
-**Section A: Issue tracker.**
-
-> Explainer: The "issue tracker" is where issues live for this repo. Skills like `to-tickets`, `triage`, and `to-spec` read from and write to it. They need to know whether to call `gh issue create`, write a markdown file under `.scratch/`, or follow some other workflow you describe. Pick the place you actually track work for this repo.
-
-Default posture: these skills were designed for GitHub. If a `git remote` points at GitHub, propose that. If a `git remote` points at GitLab (`gitlab.com` or a self-hosted host), propose GitLab. Otherwise (or if the user prefers), offer:
-
-- **GitHub**: issues live in the repo's GitHub Issues (uses the `gh` CLI)
-- **GitLab**: issues live in the repo's GitLab Issues (uses the [`glab`](https://gitlab.com/gitlab-org/cli) CLI)
-- **Local markdown**: issues live as files under `.scratch/<feature>/` in this repo (good for solo projects or repos without a remote)
-- **Other** (Jira, Linear, etc.): ask the user to describe the workflow in one paragraph; the skill will record it as freeform prose
-
-Record the choice in `docs/agents/issue-tracker.md`. The GitHub and GitLab templates carry a "PRs as a request surface" flag, defaulted **off**. Leave it off: a user who wants external PRs in the triage queue can flip the flag in the file later.
-
-Check the configured remote before using a hosted tracker. If unavailable, describe the missing setup. Do not initialize Git or change remotes as a side effect of documentation setup.
-
-**Section B: Triage label vocabulary.** Skip this section entirely if the `triage` skill isn't installed (exploration told you), since an uninstalled skill needs no labels.
-
-If it is installed, ask exactly one question:
-
-> Do you want to keep the default triage labels? (recommended: **yes**)
-
-The defaults are the five canonical roles, each label string equal to its name: `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, `wontfix`. On **yes**, write them as-is. Only if the user says no, usually because their tracker already uses other names (e.g. `bug:triage` for `needs-triage`), collect the overrides so `triage` applies existing labels instead of creating duplicates.
-
-**Section C: Domain docs.** Default to **single-context** (one `GLOSSARY.md` + `docs/adr/` at the repo root). This fits almost every repo; write it without asking.
-
-Offer **multi-context** (a root `GLOSSARY-MAP.md` pointing to per-context `GLOSSARY.md` files) only when exploration found several bounded contexts. Then confirm which layout they want.
-
-### 3. Confirm and edit
-
-Show the user a draft of:
-
-- The `## Agent skills` block to add to whichever of `CLAUDE.md` / `AGENTS.md` is being edited (see step 4 for selection rules)
-- The contents of `docs/agents/issue-tracker.md`, `docs/agents/domain.md`, and `docs/agents/triage-labels.md` (the last only when `triage` is installed)
-
-Let them edit before writing.
-
-### 4. Write
-
-**Pick the file to edit:**
-
-- If `CLAUDE.md` exists, edit it.
-- Else if `AGENTS.md` exists, edit it.
-- If neither exists, ask the user which one to create; don't pick for them.
-
-Never create `AGENTS.md` when `CLAUDE.md` already exists (or vice versa); always edit the one that's already there.
-
-For a symlink, establish that its target is authorized before editing it. Preserve unrelated instructions.
-
-If an `## Agent skills` block already exists in the chosen file, update its contents in-place rather than appending a duplicate. Don't overwrite user edits to the surrounding sections.
-
-The block:
-
-```markdown
-## Agent skills
+Treat tool availability as evidence of feasibility. If a selected tracker is unavailable, report the missing prerequisite and keep the selection. An existing `.scratch/` directory does not select a tracker.
 
 ### Issue tracker
 
-[one-line summary of where issues are tracked]. See `docs/agents/issue-tracker.md`.
+Use the configured tracker and its docs path. For an unconfigured project, an identifiable GitHub or GitLab remote can inform the recommendation. Offer GitHub (`gh`), GitLab (`glab`), local Markdown, or another workflow the user describes when the destination is unresolved. The hosted template default is GitHub where supported by the project. Use the `.scratch/<feature>/` layout only for a selected local Markdown tracker without an established layout.
+
+Preserve custom tracker commands, conventions and aliases, and keep existing PR/MR request-surface flags unless the user changes them. The seed defaults those flags to `no` for new configuration only. Verify the target project before any hosted write. Do not initialize Git or change remotes during setup.
 
 ### Triage labels
 
-[one-line summary of the label vocabulary]. See `docs/agents/triage-labels.md`.
+Preserve existing role-to-label mappings and aliases, including when `triage` is unavailable. By default, add new label docs only if `triage` is installed. Use the tracker vocabulary established for each role. For roles without a mapping, the defaults are `needs-triage`, `needs-info`, `ready-for-agent`, `ready-for-human`, and `wontfix`. Ask about any mappings that remain ambiguous.
 
 ### Domain docs
 
-[one-line summary of layout: "single-context" or "multi-context"]. See `docs/agents/domain.md`.
-```
+Keep the established `CONTEXT.md` or `GLOSSARY.md` that defines domain terms, any existing context map such as `CONTEXT-MAP.md` or `GLOSSARY-MAP.md`, terminology aliases, and the actual ADR layout. Follow configured paths, including context-specific paths from a map. Distinguish a domain glossary from unrelated agent instructions. When a project uses `CONTEXT.md` as its glossary, direct skills that refer to `GLOSSARY.md` to that file.
 
-On GitLab, end the `### Issue tracker` summary with: "Write merge request (MR) descriptions with the `pr` skill."
+For a new layout, default to one root `GLOSSARY.md` and `docs/adr/`. Use a multi-context layout if selected, or ask about one if several bounded contexts are evident and the layout is unclear. Record paths and reading rules without creating empty glossaries, maps, or ADR directories.
 
-Include the `### Triage labels` sub-block, and write `docs/agents/triage-labels.md`, only when `triage` is installed and Section B ran. When it isn't, both are omitted.
+### Instruction files
 
-When Section B ran on GitHub or GitLab, create each configured label the tracker lacks (`gh label create` / `glab label create`).
+Use the user's selection or the project's instructions to identify the files that carry this guidance. Update each relevant existing `## Agent skills` block in place. If both `AGENTS.md` and `CLAUDE.md` carry the guidance for their clients, keep both in sync. If neither has the block, use the existing file or files applicable to the client setup. Ask if the target is unclear or neither file exists. Reuse an existing file or shared reference and avoid creating a second instruction file or duplicating a block. For a symlink, verify authorization for the target and edit a shared target only once.
 
-Then write the docs files using the seed templates in this skill folder as a starting point:
+## 2. Confirm the proposed changes
 
-- [issue-tracker-github.md](./issue-tracker-github.md): GitHub issue tracker
-- [issue-tracker-gitlab.md](./issue-tracker-gitlab.md): GitLab issue tracker
-- [issue-tracker-local.md](./issue-tracker-local.md): local-markdown issue tracker
-- [triage-labels.md](./triage-labels.md): label mapping (only if `triage` is installed)
-- [domain.md](./domain.md): domain doc consumer rules + layout
+Summarize what you found and ask only the unresolved questions. If changes are needed, show the proposed edits to the instruction blocks and docs, including any new files and their paths. Include any proposed hosted label changes with the target project and label names. Wait for approval before writing local files. Approval of project documentation is separate from authorization to change a hosted tracker.
 
-For "other" issue trackers, write `docs/agents/issue-tracker.md` from scratch using the user's description.
+## 3. Apply only the approved changes
 
-### 5. Done
+Preserve custom instructions and docs. Edit affected entries in place and use the seed templates only to fill gaps or create missing docs. Use the existing configured docs paths, defaulting new docs to `docs/agents/issue-tracker.md`, `docs/agents/triage-labels.md`, and `docs/agents/domain.md`. For a custom tracker without a template, document the selected workflow.
 
-Tell the user the setup is complete. Mention they can edit `docs/agents/*.md` directly later; re-running this skill is only necessary if they want to switch issue trackers or restart from scratch.
+- [GitHub tracker](./issue-tracker-github.md)
+- [GitLab tracker](./issue-tracker-gitlab.md)
+- [Local Markdown tracker](./issue-tracker-local.md)
+- [Triage label mapping](./triage-labels.md)
+- [Domain doc layout and reading rules](./domain.md)
+
+Keep each relevant `## Agent skills` block concise. Under `### Issue tracker`, `### Triage labels`, and `### Domain docs`, summarize the applicable configuration and point to its docs. Include triage guidance when it is configured or newly added. For GitLab, include “Write merge request (MR) descriptions with the `pr` skill.” when that guidance is missing.
+
+Follow the [hosted tracker authorization rules](../issue-tracker.md) before provisioning any labels. Only provision missing labels when the user has authorized that action for the verified project. Tracker selection and local setup approval grant no hosted write permission.
+
+Report the changes and any pending setup. If the rerun needed no changes, say so and leave the files untouched.

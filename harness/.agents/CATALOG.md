@@ -17,9 +17,9 @@
 - [to-questionnaire](skills/to-questionnaire/SKILL.md)  Only on explicit request. Prepare a questionnaire for someone who holds missing information.
 - [to-spec](skills/to-spec/SKILL.md)  Only on explicit request. Write an agreed specification for the project's issue tracker or return a requested draft.
 - [to-tickets](skills/to-tickets/SKILL.md)  Only on explicit request. Split an agreed outcome into verifiable tickets and publish the approved breakdown to the project's tracker.
-- [triage](skills/triage/SKILL.md)  Only on explicit request. Assess issues and external PRs, verify reports and draft actionable briefs.
+- [triage](skills/triage/SKILL.md)  Only on explicit request. Triage issues, pull requests and merge requests using the project's tracker and labels.
 - [wait-what](skills/wait-what/SKILL.md)  Only on explicit request. Explain the last message again more clearly.
-- [wayfinder](skills/wayfinder/SKILL.md)  Only on explicit request. Map a multi-session project into decision tickets and resolve them in order.
+- [wayfinder](skills/wayfinder/SKILL.md)  Only on explicit request. Map decisions on the project's tracker and resolve unblocked tickets.
 - [writing-great-skills](skills/writing-great-skills/SKILL.md)  Only on explicit request. Use the shared writing-for-agents method and skill mechanics through the legacy entry.
 
 ## Available on demand

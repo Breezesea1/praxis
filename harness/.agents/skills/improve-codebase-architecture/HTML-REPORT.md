@@ -1,6 +1,6 @@
 # HTML Report Format
 
-The architectural review is rendered as a single self-contained HTML file in the OS temp directory. Tailwind and Mermaid both come from CDNs. Mermaid handles graph-shaped diagrams reliably; hand-built divs and inline SVG handle the more editorial visuals (mass diagrams, cross-sections). Mix the two: don't lean on Mermaid for everything, it'll start to look generic.
+Render the review as one HTML file at the output path selected by the skill. The OS temp directory is the fallback. Tailwind and Mermaid both come from CDNs. Use Mermaid for call graphs, dependencies and sequences. Use hand-built divs or inline SVG for module diagrams and cross-sections.
 
 ## Scaffold
 

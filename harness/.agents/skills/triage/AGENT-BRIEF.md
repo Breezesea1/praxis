@@ -1,6 +1,6 @@
 # Writing Agent Briefs
 
-An agent brief is a structured comment posted on a GitHub issue or PR when it moves to `ready-for-agent`. It is the authoritative specification that an AFK agent will work from. The original body and discussion are context: the agent brief is the contract.
+An agent brief records the agreed work for an item moving to `ready-for-agent`. Follow the project's comment convention for a GitHub issue or PR, a GitLab issue or MR, or a local ticket. For an assessment, return the draft inline.
 
 The brief states **what the agent should do**, which stretches to both surfaces: for an issue, that's building the change from nothing; for a PR, it's what's left to do *to the existing diff*: finish it, close gaps, address review points. Same principles either way; the PR example below shows the difference.
 
@@ -105,6 +105,8 @@ and append "..." to indicate truncation.
 ```
 
 ### Good agent brief (enhancement)
+
+This example assumes a project that explicitly opted into a local rejection archive.
 
 ```markdown
 ## Agent Brief

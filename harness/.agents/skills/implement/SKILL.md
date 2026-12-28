@@ -6,7 +6,9 @@ disable-model-invocation: true
 
 Proceed only if the user asked to run `implement`. Otherwise return to the original task.
 
-Resolve the requested scope and acceptance examples from the supplied source. Fetch a referenced ticket and its parent only when needed. Use the working tree as found, record the baseline and preserve unrelated work. If there is no tracker, use the conversation or local brief.
+Follow the [tracker lookup rules](../issue-tracker.md) for referenced work. Read the requested ticket, its direct blockers and any parent needed to establish scope and acceptance. Keep the slice blocked while a required lookup is incomplete or a dependency is unresolved. For a self-contained request without ticket references, work from the conversation or brief.
+
+Use the working tree as found, record the baseline and preserve unrelated work.
 
 Trace the caller and identify the smallest slice that tests the main uncertainty. Use [tdd](../tdd/SKILL.md) for behavior with a useful test seam. Integrate each slice before depending on it. Run relevant checks, project gates and [verification](../verification/SKILL.md) for material acceptance gaps.
 

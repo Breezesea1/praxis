@@ -34,7 +34,7 @@ Use the following template for writing the PR body. See [credits](CREDITS.md) fo
 
 ## Sections
 
-Skip all preambles and keep prose brief. Use the user's domain language from `GLOSSARY.md`.
+Skip all preambles and keep prose brief. Use the project's glossary for the affected context.
 
 ### Summary
 
