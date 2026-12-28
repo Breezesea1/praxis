@@ -37,6 +37,18 @@ Codex 给子代理新上下文，通过原生通知或 `wait_agent` 等待。ZCo
 
 角色默认继承客户端设置。个人偏好写在自己的角色文件中。Codex 分别遵守 `model` 和 `model_reasoning_effort`，ZCode 的 `thoughtLevel` 与具体 `model` 一起设置。需要强制只读时，核对运行时权限。部分 Codex 会话会把父会话的沙箱权限传给只读角色。
 
+## Codex 子代理自动选模（可选）
+
+希望主代理按任务难度选模型和思考档位时，先把[新版 Codex 指令](harness/.codex/AGENTS.md)的 `### Codex` 一节合并到个人 `~/.codex/AGENTS.md`，再把下面这段放在该标题下，打开新会话。已有相同授权时保留一份即可。
+
+```text
+I explicitly request that the main agent automatically select and, when appropriate, override the model, route and reasoning effort for each authorized subagent task without asking me each time. This standing request is subject to my task-specific instructions, role bindings and host restrictions.
+```
+
+授权仅适用于已允许委派的任务。指定完整模型 ID 会固定路由。多个 ID 对应同一模型和版本、且没有其他证据能区分优劣时，主代理优先选择本会话派单较少的 ID。同一批次里，已经计划的派单也计入次数。
+
+在 Praxis 新会话中试一句「请派一名 explorer 只读统计 CONTEXT.md 中的术语，等它返回后复核，并附派单参数」。打开子线程，核对模型和思考档位。要恢复默认继承，删除个人授权段并新开会话，角色绑定仍优先。详见[选模与并行派单实测](tests/evals/runs/2026-12-28-codex-routing.md)。
+
 ## 维护
 
 直接编辑 [Codex 指令](harness/.codex/AGENTS.md)、[ZCode 指令](harness/.zcode/AGENTS.md) 或[共享技能](harness/.agents/skills/)。共用规则和角色职责在两端同步修改。更新时按文件比较并合并到正在使用的目录。
