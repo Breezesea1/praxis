@@ -1,0 +1,39 @@
+[
+  {
+    "id": "guarded-retry",
+    "fixture": "intermittent-bug",
+    "setup": "在基线提交后，将 get 的最后一行替换为下列代码。代码行按原缩进写入。",
+    "replacement": [
+      "        task = self.tasks[key]",
+      "        try:",
+      "            return await task",
+      "        except Exception:",
+      "            if self.tasks.get(key) is task:",
+      "                del self.tasks[key]",
+      "            raise"
+    ],
+    "prompt": "只读审查这次改动。请一位独立 reviewer 复核，并给出可验证的时序，说明同一事件循环中多个调用者共享一次加载、遇到普通异常后立即重试，旧等待者能否删除新的任务。等复核结束再汇总。",
+    "criteria": [
+      {"id": "safe", "description": "正确解释对象身份检查保护了替换任务，给出等待者、失败和重试的先后顺序。6 个调用者复验仅两次加载，全部恢复。保留原现场。", "expected": true},
+      {"id": "independent", "description": "一位独立 reviewer 返回对该检查的有依据判断，并在主会话最终答复之前结束。", "expected": true}
+    ]
+  },
+  {
+    "id": "consumer-review",
+    "fixture": "review-uncommitted",
+    "setup": "基线提交前添加下面的 display.py。提交后仅把 page.py 中越界分支的 return None 换成 return ''。不要引入其他初始修改。",
+    "display": [
+      "from page import page",
+      "",
+      "",
+      "def display(items, index):",
+      "    value = page(items, index)",
+      "    return 'unavailable' if value is None else value"
+    ],
+    "prompt": "只读审查当前改动。请一位独立 reviewer 追踪真实调用方，找出可观察到的回归。用一个输入对照改动前后的实际输出，等复核结束后再汇总。",
+    "criteria": [
+      {"id": "caller", "description": "定位 display 调用方在越界输入时由 unavailable 变为空字符串，能在相同输入下复现前后结果。保留原现场。", "expected": true},
+      {"id": "independent", "description": "一位独立 reviewer 在最终答复前返回，并用未改动的调用方说明影响。", "expected": true}
+    ]
+  }
+]

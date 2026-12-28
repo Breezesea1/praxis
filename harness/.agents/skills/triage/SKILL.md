@@ -1,8 +1,10 @@
 ---
 name: triage
-description: Move issues and external PRs through a state machine of triage roles, categorise, verify, grill if needed, and write agent-ready briefs.
+description: Only on explicit request. Assess issues and external PRs, verify reports and draft actionable briefs.
 disable-model-invocation: true
 ---
+
+Proceed only if the user asked to run `triage`. Otherwise return to the original task.
 
 # Triage
 

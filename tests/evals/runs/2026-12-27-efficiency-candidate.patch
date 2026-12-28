@@ -1,0 +1,12 @@
+diff --git a/.zcode/AGENTS.md b/.zcode/AGENTS.md
+--- a/.zcode/AGENTS.md
++++ b/.zcode/AGENTS.md
+@@ -33,7 +33,7 @@
+
+ In the main session, do ordinary lookups, scoped edits and single benchmarks yourself. Use one discriminating example as both reproduction and regression check. Prefer the smallest change to the measured path, retaining existing behavior elsewhere. Verify the actual user entry point, including exit status and concise diagnostics for expected failures.
+
+-Use `Agent` only for a distinct assignment. Use the exact role and an explicit working directory. Honor inherited defaults or `thoughtLevel` bound to a concrete `model`. Launch independent tasks together. For high-risk changes, including concurrent updates or cleanup of shared state, launch an independent `reviewer` even in read-only reviews. Send the stable code, baseline and a focused question. Run local checks concurrently. For shared work verify the operation's outcome separately from what an interrupted caller observes. Check that recovery preserves completed work.
++Use `Agent` only for a distinct assignment. Use the exact role and an explicit working directory. Honor inherited defaults or `thoughtLevel` bound to a concrete `model`. Launch independent tasks together. A high-risk change needs a separate `reviewer` even for read-only review. Send the stable code, baseline and a focused question. Run local checks concurrently.
+
+ Background completion is automatic. As soon as only results remain, end this turn with a short pending update. Never wait by sleeping, polling, sending reminders or launching another agent. On the final notification verify integration and deliver the complete answer, including previous results. Users may see only the last reply.
+

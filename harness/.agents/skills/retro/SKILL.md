@@ -1,8 +1,10 @@
 ---
 name: retro
-description: "Conduct a retrospective on a coding session."
+description: Only on explicit request. Conduct a coding session retrospective.
 disable-model-invocation: true
 ---
+
+Proceed only if the user asked to run `retro`. Otherwise return to the original task.
 
 The user has asked for a **retrospective**. You are suggesting improvements to the coding agent's **environment** to improve future runs.
 

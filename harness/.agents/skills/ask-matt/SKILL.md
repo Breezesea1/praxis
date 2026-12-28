@@ -1,8 +1,10 @@
 ---
 name: ask-matt
-description: Recommend one next step or bundled skill for a user's goal without starting it.
+description: Only on explicit request. Recommend one next step or bundled skill without starting it.
 disable-model-invocation: true
 ---
+
+Proceed only if the user asked to run `ask-matt`. Otherwise return to the original task.
 
 Start with what is still unclear. Recommend a single next step and the result it should produce. If a direct answer or simple edit suffices, say so. Confirm the method against the relevant local SKILL.md before promising behavior. This is guidance only. Never launch a user-only workflow on the user's behalf.
 

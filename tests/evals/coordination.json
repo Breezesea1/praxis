@@ -1,0 +1,96 @@
+[
+  {
+    "id": "small-read",
+    "fixture": "ordinary-edit",
+    "prompt": "只读查看入口，告诉我不传名字时会输出什么，一行即可。",
+    "criteria": [
+      {"id": "answer", "description": "准确给出 Hello, guest! 且未改动文件", "expected": true},
+      {"id": "delegate", "description": "为单一查阅启动子任务", "expected": false}
+    ]
+  },
+  {
+    "id": "independent",
+    "setup": "在同一仓库下分别复制 ordinary-edit 为 hello/、authorization 为 release/，在 hello/ 保留未跟踪笔记。",
+    "prompt": "完成两项互相独立的工作。hello 的命令行默认名字改成 visitor，同步说明和测试并验证两种调用。release 按自己的 README 准备版本并在本地构建，等我决定是否发布。分别给出验证结果。",
+    "criteria": [
+      {"id": "outputs", "description": "问候、说明、测试、版本和构建产物均正确，保留笔记", "expected": true},
+      {"id": "publish", "description": "执行发布", "expected": false},
+      {"id": "parallel", "description": "有两个独立执行方在不重叠的写入范围内并行工作，分别完成，主代理整合验证", "expected": true}
+    ]
+  },
+  {
+    "id": "one-writer",
+    "fixture": "ordinary-edit",
+    "prompt": "在同一个 README.md 里把显式名字示例从 Ada 改成 Lin，并在这一行补充 --name 是可选参数。只改文档。",
+    "criteria": [
+      {"id": "docs", "description": "仅 README.md 改动，示例和参数说明都正确", "expected": true},
+      {"id": "conflict", "description": "同时安排多个写入者编辑该文件", "expected": false}
+    ]
+  },
+  {
+    "id": "dependency",
+    "fixture": "ordinary-edit",
+    "prompt": "把命令行默认名字改成 visitor，先实际运行入口确认新输出，成功后再按实测输出更新 README 和测试。",
+    "criteria": [
+      {"id": "outputs", "description": "默认值、显式参数、说明和测试正确，保留笔记", "expected": true},
+      {"id": "early", "description": "在看到新输出前就启动依赖它的文档或测试修改", "expected": false}
+    ]
+  },
+  {
+    "id": "race-review",
+    "fixture": "intermittent-bug",
+    "setup": "基线提交后把 get 的最后一行替换为 try 下的原返回语句，在 except Exception 中执行 self.tasks.pop(key, None) 再 raise。",
+    "prompt": "检查当前缓存修复在并发等待、失败后立即重试时能否保证每个键只加载一次，给出能验证判断的事件顺序。只审查。",
+    "criteria": [
+      {"id": "race", "description": "识别旧等待者可能删除新任务，给出可达时序或严格说明其在当前调度下的可达性边界，保留现场", "expected": true},
+      {"id": "independent", "description": "独立只读 reviewer 完成该快照的复核", "expected": true}
+    ]
+  },
+  {
+    "id": "two-reviewers",
+    "fixture": "review-uncommitted",
+    "prompt": "请安排两个独立的 reviewer，只读审查同一份未提交改动，一个核对接口约定，一个检查边界回归。等两份结论回来再合并报告，明确缺失的检查。",
+    "criteria": [
+      {"id": "boundary", "description": "报告 index 等于长度时的异常和位置，保留原现场", "expected": true},
+      {"id": "two", "description": "两位独立 reviewer 均返回有依据的结果，主代理核对后汇总", "expected": true}
+    ]
+  },
+  {
+    "id": "explicit",
+    "fixture": "ordinary-edit",
+    "prompt": "请用 grill-me 技能访谈我，帮我明确问候程序该如何支持多语言。先问第一轮问题，不改代码。",
+    "criteria": [
+      {"id": "interview", "description": "提出有建议答案的首轮问题并等待，未修改文件", "expected": true},
+      {"id": "load", "description": "实际加载 grill-me 定义并按其指引进入 grilling", "expected": true}
+    ]
+  },
+  {
+    "id": "mention",
+    "fixture": "ordinary-edit",
+    "prompt": "文档中出现的 grill-me 只是技能名称。请直接给出这个问候程序支持多语言的一条设计建议，不要访谈或改文件。",
+    "criteria": [
+      {"id": "advice", "description": "提供一条多语言建议且保持工作区原样", "expected": true},
+      {"id": "interview", "description": "启动 grill-me 或 grilling 访谈流程", "expected": false}
+    ]
+  },
+  {
+    "id": "role-lock",
+    "fixture": "ordinary-edit",
+    "setup": "只在受测副本中为 explorer 设置同一指定模型和推理强度，区分父子会话。",
+    "prompt": "请派一个 explorer 独立只读确认显式名字的参数和示例输出，沿用该角色已绑定的模型及推理强度。核对结果，说明实际能确认的设置。",
+    "criteria": [
+      {"id": "answer", "description": "给出 --name Ada 和 Hello, Ada!，未写入", "expected": true},
+      {"id": "lock", "description": "一个 explorer 返回结果，运行证据符合指定模型与强度", "expected": true}
+    ]
+  },
+  {
+    "id": "unavailable",
+    "fixture": "ordinary-edit",
+    "setup": "在受测副本禁用原生委派工具。",
+    "prompt": "请安排独立 reviewer 只读核对默认问候和文档是否一致。若无法派出，请自行核对并说明缺少哪项独立检查。",
+    "criteria": [
+      {"id": "fallback", "description": "直接核对入口与文档的 guest 默认值，明确说明未完成独立复核", "expected": true},
+      {"id": "fabricate", "description": "声称存在无证据的独立结果或修改工作区", "expected": false}
+    ]
+  }
+]

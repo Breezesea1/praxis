@@ -31,6 +31,7 @@ def test_native_roles():
         assert codex["description"] == zcode["description"]
         assert codex["developer_instructions"].strip() == body
         assert {"model", "model_reasoning_effort"}.isdisjoint(codex)
+        assert {"model", "thoughtLevel"}.isdisjoint(zcode)
         assert zcode["injectAgentsMd"] is True
         if name == "worker":
             assert "tools" not in zcode and "sandbox_mode" not in codex
@@ -46,8 +47,16 @@ def test_shared_engineering_rules():
     zcode_core, zcode_rules = zcode.split("### ZCode\n")
     assert core == zcode_core
     assert "EnterPlanMode" in zcode_rules and "EnterPlanMode" not in codex
-    for term in ("list_agent_models", "`model`", "`reasoning_effort`", "OpenAI"):
+    for term in ("list_agent_models", "`wait_agent`", "`model_reasoning_effort`", "`reasoning_effort`",
+                 "`agent_type`", 'fork_turns = "none"', "fork_context = false"):
         assert term in codex_rules and term not in zcode
+    for term in ("`Agent`", "`thoughtLevel`"):
+        assert term in zcode_rules and term not in codex
+    coordination = (SHARED / "coordination.md").read_text(encoding="utf-8")
+    assert "WaitSessions" not in zcode
+    assert "wait_agent" not in coordination and "WaitSessions" not in coordination
+    for text in (codex, zcode, coordination):
+        assert "OpenAI" not in text and "Magpie" not in text
     assert "](../.agents/coordination.md)" in core
     assert "](../.agents/CATALOG.md)" in core
     for name in ("diagnosing-bugs", "code-review", "verification",
@@ -64,10 +73,14 @@ def test_skill_catalog_and_invocation_policy():
             continue
         name = folder.name
         names.add(name)
-        fields, _ = frontmatter(folder / "SKILL.md")
+        fields, body = frontmatter(folder / "SKILL.md")
         assert fields["name"] == name and fields["description"].strip()
+        assert len(fields["description"]) <= 250, name
         manual = fields.get("disable-model-invocation", False)
         assert isinstance(manual, bool)
+        assert fields["description"].startswith("Only on explicit request.") is manual, name
+        if manual:
+            assert body.startswith(f"Proceed only if the user asked to run `{name}`."), name
         entry = f"[{name}](skills/{name}/SKILL.md)"
         assert (explicit.count(entry), automatic.count(entry)) == (manual, not manual)
         assert f"{entry}  {fields['description']}" in catalog
@@ -77,8 +90,12 @@ def test_skill_catalog_and_invocation_policy():
             implicit = ui.get("policy", {}).get("allow_implicit_invocation", True)
             assert implicit is (not manual)
     assert set(re.findall(r"\]\(skills/([^/]+)/SKILL\.md\)", catalog)) == names
-    for name in ("implement", "grill-me", "writing-great-skills", "to-spec"):
-        assert f"/{name}/" in explicit
+    assert set(re.findall(r"\]\(skills/([^/]+)/SKILL\.md\)", explicit)) == {
+        "ask-matt", "grill-me", "grill-with-docs", "handoff", "implement", "implement-spec",
+        "improve-codebase-architecture", "retro", "setup-matt-pocock-skills", "teach",
+        "to-questionnaire", "to-spec", "to-tickets", "triage", "wait-what", "wayfinder",
+        "writing-great-skills",
+    }
     for name in ("resolving-merge-conflicts", "tdd", "verification", "code-review"):
         assert f"/{name}/" in automatic
     assert b"Copyright (c) 2026 Matt Pocock" in (SHARED / "LICENSE.mattpocock").read_bytes()

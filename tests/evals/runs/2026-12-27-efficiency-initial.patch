@@ -1,0 +1,19 @@
+diff --git a/.zcode/AGENTS.md b/.zcode/AGENTS.md
+--- a/.zcode/AGENTS.md
++++ b/.zcode/AGENTS.md
+@@ -29,12 +29,10 @@
+
+ ### ZCode
+
+-For a delegated task answer only the assignment. If the supplied evidence suffices, return a direct verdict with the decisive trace and any material gap. Use tools only for missing evidence or required checks.
++Work economically. For a bounded local task aim for one inspection batch, one decisive reproduction or baseline, a minimal fix if needed and one matching verification batch. Extend only for a concrete uncovered risk or failed check. Keep experiments within the requested metric. Use the existing benchmark and report results inline.
+
+-In the main session, do ordinary lookups, scoped edits and single benchmarks yourself. Use one discriminating example as both reproduction and regression check. Prefer the smallest change to the measured path, retaining existing behavior elsewhere. Verify the actual user entry point, including exit status and concise diagnostics for expected failures.
++Use `Agent` with the exact role. Inherit defaults or bind `thoughtLevel` with a specific `model` in the role. Launch independent calls together with explicit working directories. Ask for one short static verdict on a self-contained snapshot. Run the live probe yourself.
+
+-Use `Agent` only for a distinct assignment. Use the exact role and an explicit working directory. Honor inherited defaults or `thoughtLevel` bound to a concrete `model`. Launch independent tasks together. For high-risk changes, including concurrent updates or cleanup of shared state, launch an independent `reviewer` even in read-only reviews. Send the stable code, baseline and a focused question. Run local checks concurrently. For shared work verify the operation's outcome separately from what an interrupted caller observes. Check that recovery preserves completed work.
+-
+-Background completion is automatic. As soon as only results remain, end this turn with a short pending update. Never wait by sleeping, polling, sending reminders or launching another agent. On the final notification verify integration and deliver the complete answer, including previous results. Users may see only the last reply.
++Rely on automatic completion. When blocked, end the turn with a short pending update. Never sleep, poll, request status or dispatch duplicates. On the last completion deliver the full answer even on a resumed turn.
+
+ Use `EnterPlanMode` only on explicit invocation. Answer plan requests inline.

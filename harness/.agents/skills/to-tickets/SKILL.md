@@ -1,8 +1,10 @@
 ---
 name: to-tickets
-description: Split an agreed outcome into independently verifiable tickets with real dependency edges.
+description: Only on explicit request. Split an agreed outcome into verifiable tickets and their dependencies.
 disable-model-invocation: true
 ---
+
+Proceed only if the user asked to run `to-tickets`. Otherwise return to the original task.
 
 # To Tickets
 

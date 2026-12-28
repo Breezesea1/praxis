@@ -1,8 +1,10 @@
 ---
 name: setup-matt-pocock-skills
-description: Configure a project tracker, triage labels and glossary conventions for the bundled methods.
+description: Only on explicit request. Configure project tracking, triage labels and glossary conventions.
 disable-model-invocation: true
 ---
+
+Proceed only if the user asked to run `setup-matt-pocock-skills`. Otherwise return to the original task.
 
 # Configure this project
 

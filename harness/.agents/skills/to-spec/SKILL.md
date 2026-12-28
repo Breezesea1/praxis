@@ -1,8 +1,10 @@
 ---
 name: to-spec
-description: Synthesize an agreed specification from the conversation and project evidence.
+description: Only on explicit request. Write an agreed specification using the conversation and project evidence.
 disable-model-invocation: true
 ---
+
+Proceed only if the user asked to run `to-spec`. Otherwise return to the original task.
 
 This skill takes the current conversation context and codebase understanding and produces a spec. Do NOT interview the user; just synthesize what you already know.
 

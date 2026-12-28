@@ -1,8 +1,10 @@
 ---
 name: implement-spec
-description: Build a whole specification by scheduling independently testable slices in dependency order.
+description: Only on explicit request. Implement a whole spec in independently testable dependency order.
 disable-model-invocation: true
 ---
+
+Proceed only if the user asked to run `implement-spec`. Otherwise return to the original task.
 
 1. Read the spec and available tickets, including local files. Map required behaviors to tasks, blockers, owners and acceptance checks. If tickets are absent, derive the slices locally. Surface cycles or missing decisions that actually block progress.
 2. Fix shared interfaces first. A task becomes ready when its blockers have been verified. Start ready tasks as soon as their dependencies clear. Keep tightly coupled work with one writer.
