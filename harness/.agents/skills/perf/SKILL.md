@@ -1,14 +1,14 @@
 ---
 name: perf
-description: Measure speed, latency, throughput or resource use and verify optimizations. Use for performance goals, not routine simplification.
+description: Measure speed, latency, throughput or resource use for a performance goal and verify optimizations on the same workload.
 ---
 
 # Measure and improve performance
 
-For a bounded comparison, use one owner and the existing entry point. Run a matched series, verify results, and if warranted fix the measured bottleneck and repeat the same series. Report the evidence directly unless a separate artifact is needed.
+Use one owner and the existing entry point. Keep diagnosis read-only, preserve prior evidence and honor resource limits.
 
-1. Define the user-visible metric, representative work and required behavior. Honor resource limits. Keep diagnosis-only requests read-only. Preserve prior evidence.
-2. Record the build, environment, input, concurrency, cache state and timing boundary. Compare equal work under the same conditions. Repeat to show variation. Separate startup from steady state where relevant.
-3. Check correctness and identify the costly operation. Use the smallest probe that distinguishes the leading cause from an alternative. Expand profiling only if uncertainty could change the decision.
-4. For an authorized improvement, change one relevant factor. Preserve supported inputs, output, ordering and failure behavior. Recheck the same workload and applicable gates. Include the affected phase, end-to-end time, errors and material trade-offs.
-5. Give sample count, units, variation and limits. For positive lower-is-better baselines use (before − after) / before. Claim speedup only for equivalent work beyond noise. If blocked, state the missing measurement. Stop when the decision is supported.
+1. Define the decision, user-visible metric and required behavior. Compare repeated runs with the same inputs, environment, concurrency, cache state and timing boundary. Record builds and separate startup when relevant.
+2. Verify equivalent results. Use the smallest probe that isolates the bottleneck. If authorized and warranted, change one factor, preserve supported inputs, ordering and failure behavior, then repeat the same benchmark and required checks.
+3. Stop once correctness holds and the measured difference exceeds run-to-run variation. Add a measurement only if it could change the decision. Otherwise report an inconclusive result or the missing evidence.
+
+Report sample counts, units, variation, end-to-end impact and trade-offs. For a positive lower-is-better baseline use (before − after) / before.

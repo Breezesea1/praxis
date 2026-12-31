@@ -34,7 +34,7 @@
 - [grilling](skills/grilling/SKILL.md)  Interview the user in rounds when they request a stress test of a plan, idea or decision. For a direct critique, answer inline.
 - [how](skills/how/SKILL.md)  Trace how current behavior emerges across multiple calls, configuration choices or state transitions. Answer simple lookups directly.
 - [model-domain](skills/model-domain/SKILL.md)  Build and sharpen a project's domain model. Use when discussing codebase terminology, writing or editing a GLOSSARY.md, or recording or editing an ADR.
-- [perf](skills/perf/SKILL.md)  Measure speed, latency, throughput or resource use and verify optimizations. Use for performance goals, not routine simplification.
+- [perf](skills/perf/SKILL.md)  Measure speed, latency, throughput or resource use for a performance goal and verify optimizations on the same workload.
 - [pr](skills/pr/SKILL.md)  Use when writing a PR body.
 - [prototype](skills/prototype/SKILL.md)  Build a throwaway prototype to answer a design question. Use when the user wants to sanity-check whether a state model or logic feels right, or explore what a UI should look like.
 - [research](skills/research/SKILL.md)  Investigate a question using primary sources and deliver traceable findings. Save research notes when requested.
