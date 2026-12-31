@@ -9,7 +9,7 @@ metadata:
     url: "https://github.com/humanlayer/skills/blob/main/plugins/show-me/skills/show-me/SKILL.md"
 ---
 
-Use the following template for writing the PR body. See [credits](CREDITS.md) for the visual summary method.
+Use the following template for writing the PR body. See [credits](references/credits.md) for the visual summary method.
 
 ```markdown
 ## Summary

@@ -1,0 +1,5 @@
+interface:
+  display_name: "Sharpen"
+  short_description: "Clarify a prompt before using it"
+policy:
+  allow_implicit_invocation: false

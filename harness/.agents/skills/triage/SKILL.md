@@ -18,8 +18,8 @@ Every comment or issue posted to the issue tracker during triage **must** start 
 
 ## Reference docs
 
-- [AGENT-BRIEF.md](AGENT-BRIEF.md): how to write durable agent briefs
-- [OUT-OF-SCOPE.md](OUT-OF-SCOPE.md) for projects that explicitly maintain a local rejection archive
+- [agent-brief.md](references/agent-brief.md): how to write durable agent briefs
+- [out-of-scope.md](references/out-of-scope.md) for projects that explicitly maintain a local rejection archive
 
 ## Roles
 
@@ -73,13 +73,13 @@ Show counts and a one-line summary per item. Let the maintainer pick.
 
 3. **Verify the claim.** Before any grilling, check that the claim holds up. For a bug, reproduce it from the reporter's steps. For a PR, confirm the diff does what it claims: check it out, run the relevant tests or commands. Report what happened: confirmed (with code path), failed, or insufficient detail (a strong `needs-info` signal). A confirmed verification makes a much stronger agent brief.
 
-4. **Grill (if needed).** Use [grilling](../grilling/SKILL.md) and [domain modeling](../domain-modeling/SKILL.md) to clarify open decisions. Edit the project's glossary or ADRs only within the requested documentation scope.
+4. **Grill (if needed).** Use [grilling](../grilling/SKILL.md) and [domain modeling](../model-domain/SKILL.md) to clarify open decisions. Edit the project's glossary or ADRs only within the requested documentation scope.
 
 5. **Apply the outcome:**
-   - `ready-for-agent`: post an agent brief comment ([AGENT-BRIEF.md](AGENT-BRIEF.md)).
+   - `ready-for-agent`: post an agent brief comment ([agent-brief.md](references/agent-brief.md)).
    - `ready-for-human`: same structure as an agent brief, but note why it can't be delegated (judgment calls, external access, design decisions, manual testing).
    - `needs-info`: post triage notes (template below).
-   - For `wontfix`, record the reason on the tracker before closing. Point to the implementation for existing features. Explain rejected bugs and enhancements. Only mirror rejected enhancements to an explicitly configured [rejection archive](OUT-OF-SCOPE.md) when file edits are authorized.
+   - For `wontfix`, record the reason on the tracker before closing. Point to the implementation for existing features. Explain rejected bugs and enhancements. Only mirror rejected enhancements to an explicitly configured [rejection archive](references/out-of-scope.md) when file edits are authorized.
    - `needs-triage`: apply the role. Optional comment if there's partial progress.
 
 ## Quick state override

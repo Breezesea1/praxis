@@ -1,0 +1,5 @@
+interface:
+  display_name: "Setup Verification"
+  short_description: "Create or update the project acceptance guide"
+policy:
+  allow_implicit_invocation: false

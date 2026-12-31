@@ -1,0 +1,5 @@
+interface:
+  display_name: "Reflect"
+  short_description: "Review a coding session and suggest improvements"
+policy:
+  allow_implicit_invocation: false

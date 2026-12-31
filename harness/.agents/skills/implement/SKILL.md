@@ -10,6 +10,6 @@ Follow the [tracker lookup rules](../issue-tracker.md) for referenced work. Read
 
 Use the working tree as found, record the baseline and preserve unrelated work.
 
-Trace the caller and identify the smallest slice that tests the main uncertainty. Use [tdd](../tdd/SKILL.md) for behavior with a useful test seam. Integrate each slice before depending on it. Run relevant checks, project gates and [verification](../verification/SKILL.md) for material acceptance gaps.
+Trace the caller and identify the smallest slice that tests the main uncertainty. Use [tdd](../tdd/SKILL.md) for behavior with a useful test seam. Integrate each slice before depending on it. Run relevant checks, project gates and [verify](../verify/SKILL.md) for material acceptance gaps.
 
-Use [code-review](../code-review/SKILL.md) on the actual change including uncommitted work. Correct supported in-scope defects, rerun affected checks and report outcomes. Leave commits, branch changes and publication to explicit authorization.
+Use [review](../review/SKILL.md) on the actual change including uncommitted work. Correct supported in-scope defects, rerun affected checks and report outcomes. Leave commits, branch changes and publication to explicit authorization.

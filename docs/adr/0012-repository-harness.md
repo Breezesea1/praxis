@@ -8,7 +8,7 @@ A user describes the outcome in natural language. The core selects procedures by
 
 Keep one role definition per responsibility. Use an explorer for independent investigation, a worker for isolated changes or executable probes and a reviewer for independent read-only judgment. Permission differences belong in the compiler. A method can be used by several roles within their permissions. Add a role only when tool access or isolation requires it.
 
-Two platform adapters emit native role files and append their own dispatch rules. Both share two skill definitions under .agents/skills. The clients own model selection. See the [Codex skills reference](https://developers.openai.com/codex/skills/), [Codex subagents](https://developers.openai.com/codex/subagents/), [ZCode skills](https://zcode.z.ai/cn/docs/skill) and [ZCode subagents](https://zcode.z.ai/cn/docs/subagents).
+Platform adapters emit native role files and append dispatch rules. The builder includes two skill definitions under `.agents/skills/`. Model selection belongs to the client. See the [Codex skills reference](https://developers.openai.com/codex/skills/) and [Codex subagents](https://developers.openai.com/codex/subagents/).
 
 ## Consequences
 

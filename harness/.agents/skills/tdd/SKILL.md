@@ -21,7 +21,7 @@ A **seam** is the public boundary you test at: the interface where you observe b
 
 Use a public interface already identified by the request, caller or existing tests. Choose the smallest seam that exercises the real behavior. If two plausible boundaries imply different acceptance criteria, explain what each catches and ask for that decision. A worker raises unresolved scope questions with the parent.
 
-When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), use [codebase-design](../codebase-design/SKILL.md) for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
+When the shape of that interface is itself in question (how deep the module is, where the seam belongs, what the interface should expose), use [architect](../architect/SKILL.md) for the vocabulary. It is the shared source of the module, interface, depth, seam, adapter, leverage and locality terms, and it is a reference to consult, not a session to run.
 
 ## Anti-patterns
 
@@ -34,4 +34,4 @@ When the shape of that interface is itself in question (how deep the module is, 
 
 - **Red before green.** Write the failing test first, then only enough code to pass it. Don't anticipate future tests or add speculative features.
 - **One slice at a time.** One seam, one test, one minimal implementation per cycle.
-- **Refactoring is not part of the loop.** It belongs to the review stage (see the `code-review` skill), not the red → green implementation cycle.
+- **Refactoring is not part of the loop.** It belongs to the review stage (see the `review` skill), not the red → green implementation cycle.

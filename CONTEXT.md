@@ -1,7 +1,7 @@
 # Praxis vocabulary
 
-- **Harness** — the native client instructions, shared skills and roles in `harness/`.
-- **Core** — the common engineering defaults at the start of each client's `AGENTS.md`.
+- **Harness** — the Codex instructions, reusable skills and roles in `harness/`.
+- **Core** — the engineering defaults at the start of `harness/.codex/AGENTS.md`.
 - **Skill** — a named method under `harness/.agents/skills/`, with a `SKILL.md`, an invocation policy and optional resources. The catalog groups skills by invocation policy.
 - **Role** — an independently assigned scope and permission boundary. The same role can apply different methods.
 - **Coordination** — the main agent's instructions for dividing work, assigning ownership and integrating evidence when delegating.

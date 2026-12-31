@@ -1,0 +1,3 @@
+interface:
+  display_name: "Arena"
+  short_description: "Compare competing designs against the same caller and failure case"

@@ -1,0 +1,5 @@
+interface:
+  display_name: "No Prose"
+  short_description: "Evaluate whether an instruction earns its place"
+policy:
+  allow_implicit_invocation: false
