@@ -2,7 +2,7 @@
 
 Praxis 是一套供 Codex 直接使用的工程工作流。日常任务直接说清目标、约束和验收方式，Codex 会根据任务选择方法。需要访谈、拆工单、实施整份规格或复盘时，可以点名相应的技能（Skill）。
 
-[安装与升级](#安装与升级) · [常用工作流](#常用工作流) · [技能索引](#技能索引) · [设计与委派](#设计与委派) · [子代理选模](#子代理选模) · [对照评测](#对照评测) · [维护](#维护)
+[在线文档](https://breezesea1.github.io/praxis/) · [安装与升级](#安装与升级) · [常用工作流](#常用工作流) · [技能索引](#技能索引) · [设计与委派](#设计与委派) · [子代理选模](#子代理选模) · [对照评测](#对照评测) · [维护](#维护)
 
 例如，同一个缓存故障可以有三种不同的请求。
 
@@ -184,6 +184,8 @@ I explicitly request that the main agent automatically select and, when appropri
 - [多代理用量、等待与交付质量对照](tests/evals/runs/2026-12-27-efficiency.md)
 
 ## 维护
+
+中文文档站使用 React 和 Rspress。页面位于 [website/docs/](website/docs/)，技能示例位于 [website/skills.ts](website/skills.ts)。构建时会核对技能目录并读取调用方式。使用 Node.js 24 在 `website/` 下运行 `npm ci` 安装依赖，`npm run dev` 本地预览，`npm run build` 生成静态站点。GitHub Pages 使用 [Actions 工作流](.github/workflows/pages.yml)发布。
 
 直接编辑 [harness/](harness/) 中的原生工作流文件。通用方法放在技能中，跨角色分工放在协作规则中，Codex 专属行为和权限放在主指令与角色文件中。修改技能时同步目录描述、调用策略和相关链接。个人设置、凭据和私有工作保留在用户目录。详见[原生文件维护决策](docs/adr/0015-native-workflow-files.md)。
 

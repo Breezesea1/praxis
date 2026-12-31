@@ -7,6 +7,9 @@
 /work/
 /ref/
 /dist/
+/website/node_modules/
+/website/doc_build/
+/website/.rspress/
 __pycache__/
 *.py[cod]
 .pytest_cache/

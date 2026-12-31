@@ -1,0 +1,85 @@
+@import '@fontsource-variable/inter/index.css';
+
+:root {
+  --rp-font-family-base: "Inter Variable", "PingFang SC", "Microsoft YaHei", sans-serif;
+  --rp-c-brand: #2359b8;
+  --rp-c-brand-tint: #edf3fd;
+}
+
+html.dark {
+  --rp-c-brand: #9abaff;
+  --rp-c-brand-tint: #202e46;
+}
+
+.rp-nav .rp-nav__title__link {
+  font-size: 20px;
+  font-weight: 650;
+  letter-spacing: -.025em;
+}
+.rp-doc h2, .rp-doc h1 + p + h2, .rp-doc .library h2 {
+  font-size: 21px;
+  margin-top: 32px;
+  padding-top: 0;
+  border: none;
+}
+.rp-doc .language-text {
+  border-radius: 8px;
+  border: 1px solid var(--rp-c-divider-light);
+}
+.rp-doc .language-text .rp-codeblock__content { background: var(--rp-c-bg-soft); }
+.rp-doc .language-text .rp-code-copy-button { opacity: 1; }
+.rp-doc .language-text .rp-code-wrap-button { display: none; }
+.rp-codeblock__content pre[data-lang="text"] {
+  padding-right: 56px;
+  font-family: var(--rp-font-family-base);
+  line-height: 1.8;
+}
+
+.filters, .filters > div {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 16px;
+  flex-wrap: wrap-reverse;
+}
+.filters input {
+  padding: 8px 12px;
+  border: 1px solid var(--rp-c-divider);
+  border-radius: 6px;
+  color: inherit;
+  background: transparent;
+  font-size: 16px;
+}
+.library button {
+  background: transparent;
+  cursor: pointer;
+  color: var(--rp-c-text-2);
+  font-size: 14px;
+  min-height: 44px;
+}
+.library button[aria-pressed=true], .library button:hover, .library [role=status] button {
+  color: var(--rp-c-brand);
+  text-decoration: underline;
+  text-underline-offset: 6px;
+}
+.rp-doc .library section h2 { font-size: 18px; margin: 28px 0 8px; }
+.library a.skill {
+  display: grid;
+  grid-template-columns: 34% 1fr auto;
+  align-items: center;
+  border-bottom: 1px solid var(--rp-c-divider-light);
+  padding-block: 12px;
+  font-size: 15px;
+  text-decoration: none;
+}
+.skill strong { color: var(--rp-c-brand); }
+.skill span { color: var(--rp-c-text-1); }
+.skill small { color: var(--rp-c-text-2); font-size: 13px; }
+.skill:hover strong { text-decoration: underline; }
+
+@media (max-width: 680px) {
+  .filters input, .filters > div { width: 100%; }
+  .filters, .filters > div { gap: 6px; }
+  .library a.skill { grid-template-columns: 1fr auto; }
+  .skill span { grid-row: 2; font-size: 14px; }
+}
