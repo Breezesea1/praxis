@@ -15,14 +15,14 @@ The main agent selects the method once. Delegated roles follow their assignment 
 - Bug → reproduce or trace the first broken contract. For intermittent failures, competing causes or stalled repairs use [debug](../.agents/skills/debug/SKILL.md).
 - Latency, throughput or resource use → [perf](../.agents/skills/perf/SKILL.md).
 - Cross-module change or migration → check callers, persisted data, compatibility and rollback. Test the riskiest assumption first. Check recovery after partial work and retries. Verify prerequisites before dependent work.
-- Consequential design → compare options with [architect](../.agents/skills/architect/SKILL.md). Test-first work → [tdd](../.agents/skills/tdd/SKILL.md).
+- Consequential design → [architect](../.agents/skills/architect/SKILL.md). Test-first work → [tdd](../.agents/skills/tdd/SKILL.md).
 - Review or high-risk change → [review](../.agents/skills/review/SKILL.md). For acceptance, component interactions or consequential coverage gaps use [verify](../.agents/skills/verify/SKILL.md).
 
 Use advertised skill paths. Resolve links from the containing file. Here `../.agents/` is beside the client directory. For a named skill or unclear route check the [catalog](../.agents/CATALOG.md). Run explicit-only skills only at the user's request. Mentions and recommendations are advisory.
 
 ## Delegation
 
-Only the main agent delegates. Respect user and client limits and explicit role counts. Keep a single investigation, benchmark or dependent sequence local. For independent deliverables with separate writes, launch a worker for each additional outcome and do one concurrently yourself.
+Only the main agent delegates. Respect user and client limits and requested roles and counts. Keep a single investigation, design comparison, benchmark or dependent sequence local unless independent input is required. For independent deliverables with separate writes, launch a worker for each additional outcome and do one concurrently yourself.
 
 For authorization, data integrity or subtle concurrency changes, even small ones, assign an independent reviewer as soon as the diff stabilizes. Run local validation concurrently.
 

@@ -28,8 +28,8 @@
 
 ## Available on demand
 
-- [architect](skills/architect/SKILL.md)  Use for consequential design decisions about state ownership, module interfaces, seams and trade-offs. Also use for deep-module vocabulary.
-- [arena](skills/arena/SKILL.md)  Compare competing designs when the user requests alternatives or a costly decision has genuinely different viable options and a common way to distinguish them.
+- [architect](skills/architect/SKILL.md)  Decide state ownership, module interfaces and seams for consequential changes. Explain deep-module vocabulary.
+- [arena](skills/arena/SKILL.md)  Compare requested design alternatives or costly choices between viable designs using the same caller and failure case.
 - [debug](skills/debug/SKILL.md)  Diagnose intermittent failures, competing causes or stalled repairs with a reproducible check. For latency, throughput or resource use start with perf.
 - [grilling](skills/grilling/SKILL.md)  Interview the user in rounds when they request a stress test of a plan, idea or decision. For a direct critique, answer inline.
 - [how](skills/how/SKILL.md)  Trace how current behavior emerges across multiple calls, configuration choices or state transitions. Answer simple lookups directly.
