@@ -1,5 +1,17 @@
 # 行为评测
 
+## 2026-12-31 · Praxis 与 Codex
+
+每轮按相同任务配对，表中的 Git 提交可用于取回该轮的两版 `harness/`。报告里的工作树快照 `de2ef4314f25` 对应提交 `f216913`，`c2ff078e1e00` 对应提交 `1651e2d`。
+
+| 比较内容 | Git 基线 → 受测版本 | Codex CLI | 有效配对 | 逐次数据 |
+| --- | --- | --- | ---: | --- |
+| [技能命名与工程工作流](runs/2026-12-31-praxis-codex.md) | `87119ad` → `831cd04` | 0.177.4 | 23 | [JSONL](runs/2026-12-31-praxis-codex.jsonl) |
+| [按需读取协作规则与停止条件](runs/2026-12-31-praxis-stopping-rules.md) | `831cd04` → `f216913` | 0.177.4 | 23 | [JSONL](runs/2026-12-31-praxis-stopping-rules.jsonl) |
+| [设计比较与独立作者委派](runs/2026-12-31-praxis-delegation.md) | `f216913` → `1651e2d` | 0.180.0 | 29 | [JSONL](runs/2026-12-31-praxis-delegation.jsonl) |
+
+复算时选取 `selected = true` 的记录，按 `id` 配对。第三轮用 `suite = standard` 取固定的 23 题。7 组设计专项中有 1 组也属于固定题，其余 6 组为补充试验。各轮都重新运行基线，比较用量时使用同一轮的两列数据。
+
 ## 历史记录（归档）
 
 [Codex 自动选模与并行派单](runs/2026-12-28-codex-routing.md)记录一次个人部署的原生会话试跑，涵盖不同难度的任务、两批四人分工和实际采样时间重叠。
